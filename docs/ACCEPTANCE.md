@@ -1,5 +1,18 @@
 # Matriz de aceite 4.0
 
+## Round 02
+
+| Entrega | Situação |
+|---|---|
+| Banner, catálogo, filtros, eventos, favoritos e diálogo | Fluxos testados em Chromium desktop e três larguras mobile. |
+| Triagem de Gustavo e Salomão, auditoria, restauração, novidades | Testados com duas contas isoladas em SQLite e API local. |
+| Coleta de 24 h, reconciliação, cobertura e US$ 5 gratuitos | Testados com Actor simulado. Ativação operacional depende de acordo e conta autorizados. |
+| Investigação das 16 fontes | Evidência individual documentada. Nenhuma nova fonte HTTPS homologada. |
+| Fidelidade dos Anexos 01 e 02 | Parcial. Aguardando logos autorizados e os recortes fotográficos exatos dos Favoritos. |
+| Google, Workers/D1, PWA e leiloeiros reais | Aguardam homologação externa. |
+
+## Primeira etapa
+
 | Critério | Estado | Evidência ou limite |
 |---|---|---|
 | Repositório, titularidade e checkpoints em `main` | Validado | Histórico do titular preservado, push confirmado com SHA remoto. |

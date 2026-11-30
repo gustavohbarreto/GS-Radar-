@@ -4,6 +4,8 @@ Inter variável. Fundo #141319, superfícies #22212A, ação #713CBB, acento #A7
 
 ## Referências visuais
 
+No Round 02, o Anexo 01 define Leilões de hoje e o Anexo 02 define os dois cards de Favoritos. Os Anexos 03 e 04 definem os controles da ficha e a confirmação. Os Anexos 05 e 06 preservam marca, Home, tipografia e navegação. Consulte a [revisão e os assets pendentes](docs/ROUND-02.md).
+
 | Material | Aplicação |
 |---|---|
 | Mobile A, Home individual | Prioridade para a home, foto do cachorro com gravata, texto, quatro métricas, três entradas e barra inferior. |

@@ -1,5 +1,12 @@
 # Histórico
 
+## Round 02 · Checkpoint 4.1.0
+
+- Banner interativo, catálogo combinável, evento de hoje e novos cards de favoritos no mobile.
+- Exclusão compartilhada reversível e auditável, favoritos pessoais e base de novidades por fonte.
+- Coleta diária de 24 h, recuperação por offset e proteção na franquia gratuita de US$ 5.
+- Edição de modelos, painel financeiro, matriz de 16 fontes e preview renovado.
+
 ## Checkpoint 4.0.6 · Preview
 
 - Demonstração interativa separada do build operacional, com publicação do HTML autocontido em `preview-demo`.

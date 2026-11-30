@@ -4,7 +4,7 @@ Consulta de 30/11/2026. As respostas abaixo vieram de páginas públicas, docume
 
 | Fonte | Evidência individual | Classificação e lacunas |
 |---|---|---|
-| Copart Brasil | HTTP 200 com desafio Incapsula na prova 01.3, sem ficha útil. O Actor oficial da integração retornou amostra manual do titular no Round 01. [Ficha](https://www.copart.com.br/lot/1161097) | Bloqueio técnico direto. Disponível via Actor, condicionado à autorização de acesso e ao teste real. |
+| Copart Brasil | HTTP 200 com desafio Incapsula na prova 01.3, sem ficha útil. O Actor de terceiros retornou amostra manual do titular no Round 01. [Ficha](https://www.copart.com.br/lot/1161097) | Bloqueio técnico direto. Disponível via Actor, condicionado à autorização de acesso e ao teste real. |
 | Sodré Santoro | Listagem do domínio observado retornou 403 na prova 01. O schema atual documenta navegador, proxy residencial e campos de evento, imagem, documentação e danos. [Site investigado na prova](https://www.sodresantoro.com.br/) | Bloqueio técnico direto. Fallback previsto, desativado até homologação e autorização específica. Galeria completa e cobertura real pendentes. |
 | Freitas | HTTP de listagem, detalhe e galeria retornou Honda Fit nas provas anteriores. O diagnóstico no Worker foi simulado nesta implementação. [Site](https://www.freitasleiloeiro.com.br/) | HTTPS parcialmente viável. Autorização, cobertura de paginação e rede Cloudflare pendentes. |
 | Superbid | HTML e catálogo JSON nas provas anteriores, com galeria em amostra arquivada. Achado de Fit aberto inconclusivo. [Site](https://www.superbid.net/) | HTTPS parcialmente viável. Autorização e ingestão operacional pendentes. |

@@ -1,17 +1,16 @@
-# Checkpoint 4.0.6 · Preview web e revisão visual
+# Checkpoint 4.1.0 · Round 02
 
-**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `7c0176f`.**
+**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `494a772`.**
 
-1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. A [demonstração pública](docs/PREVIEW.md) tem build própria e foi validada em desktop e três larguras mobile. O [reaproveitamento da loja](docs/REAPROVEITAMENTO.md) foi auditado em leitura.
-2. **Parcial.** Worker/D1, autenticação Google, administração de usuários, Copart via Apify, ciclo e limite financeiro, reserva, importação e alertas financeiros. Homologação com credenciais e recursos do titular pendente.
-3. **A iniciar.** Ingestão completa de outras fontes, alerta Telegram de oportunidades, análises de venda completas, retenção, backup operacional, recuperação e verificação iPhone.
-4. **Decisões.** React/Vite, Cloudflare Workers, D1 e Google OIDC. Copart em build 0.2.23 com detalhes e preferências originais. Só Honda Fit é descoberto pelo adaptador implementado.
-5. **Problemas.** A ativação do GitHub Pages retornou 403 e o túnel temporário não conectou. O preview web usa HTML autocontido no GitHub e o visualizador HTMLPreview. A comparação foi exercitada em Chromium. Homologação física no iPhone continua pendente.
-6. **Testes.** Quatorze testes locais aprovados. Build operacional sem imagens da ficha fictícia, build de demonstração e HTML autocontido verificados. No navegador foram testados calendário, busca, comparação, descarte, restauração, galeria e favoritos.
-7. **Integrações validadas.** Relatórios, scripts e resumos históricos das etapas 01 a 01.3 em [docs/provas-etapa-01](docs/provas-etapa-01/README.md). Contratos Copart e diagnóstico Superbid exercitados com respostas simuladas.
-8. **Integrações pendentes.** Copart real autorizada; Freitas, Palácio e Superbid no Worker; Sodré somente descoberta; Loop desativada; Telegram real.
-9. **Banco.** Migração `migrations/0001_core.sql` disponível e exercitada em SQLite local. O proxy local D1 não completou o teste em workerd. Nenhum banco D1 remoto foi criado.
-10. **Deploy.** Demonstração estática no commit `8dba9d5` de `preview-demo`. Worker, D1 e Crons aguardam homologação autorizada.
-11. **Configuração.** `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, binding `DB`, parâmetros `COPART_AUTHORIZED`, `APIFY_*`, `HTTP_AUTHORIZED_SOURCES` e `TELEGRAM_*`. Lista e exemplos em `.dev.vars.example`.
-12. **Próxima tarefa.** Incorporar o feedback dos primeiros testes do preview e homologar Safari/PWA em iPhone. A validação operacional de login, D1 e primeira execução Copart depende de um ambiente autorizado e da franquia real confirmada.
-13. **Continuidade.** Leia AGENTS.md, PROJECT_SPEC.md, DECISIONS.md e a matriz em docs/ACCEPTANCE.md. Confira o SHA de `origin/main`, rode testes e build e use DEPLOYMENT.md para a homologação.
+1. **Partida.** Checkpoint 4.0.6 e 14 testes de base verificados em `f8f1afe`.
+2. **Concluído.** Home preservada com banner interativo, Todos os veículos, filtros combinados, eventos de hoje, favoritos por data, lixeira na ficha, auditoria e restauração. Excluir afeta a seleção compartilhada. As estrelas continuam pessoais.
+3. **Dados.** Migração aditiva `0002_round02.sql` inclui triagem por contexto, autoria, leitura de novidades por usuário, categorias e cobertura. O banco remoto continua pendente. Veja [rollback](DEPLOYMENT.md).
+4. **Operação.** Uma coleta a cada 24 horas às 07h em Brasília, recuperação por evento terminal e offset. US$ 5 de franquia gratuita, teto preventivo de US$ 4, reserva de US$ 1 e R$ 0,00 de custo adicional.
+5. **Decisões.** O Worker conserva seleções, usuários, sessões, favoritos, preços e histórico. O limite do Actor vem da franquia efetiva e dos dias restantes. O resultado incompleto fica sinalizado. A primeira carga útil de cada fonte não gera novidades.
+6. **Verificado.** 20 testes Node, SQLite isolado, compilação Vite e Wrangler dry-run. Navegação em Chromium desktop e 320/390/430 px, inclusive no artefato web. Capturas em [relatório](docs/ROUND-02.md).
+7. **Fontes.** As 16 são classificadas em [FONTES-ROUND-02.md](docs/FONTES-ROUND-02.md). Copart e o fallback Sodré foram simulados. Autorizações e integração real permanecem pendentes. Nenhuma execução tarifada foi iniciada.
+8. **Visual.** Layout de eventos e de favoritos entregue. Logos oficiais aguardam autorização. A lata Jade usa a imagem do fabricante. Garrafa Bierbaum com gelo e lata com lúpulo ainda exigem os recortes aprovados para a comparação final.
+9. **Deploy.** [Preview](docs/PREVIEW.md) em `preview-demo` no commit `79695f2`. Worker/D1/Cron, Google real, Apify e Telegram ainda não ativados em produção.
+10. **Configuração.** `.dev.vars.example` inventaria chaves sem valores. `SHARED_MEMBER_EMAIL` exige a autorização Google correspondente. `APIFY_WEBHOOK_SECRET` autentica o terminal do Actor.
+11. **Próxima tarefa.** Inserir os recortes exatos e logos aprovados, repetir a comparação e validar a implantação em ambiente autorizado, com as duas contas, Safari/PWA e o primeiro teste de fonte dentro da franquia.
+12. **Continuidade.** Leia AGENTS.md, PROJECT_SPEC.md, DECISIONS.md e [ROUND-02.md](docs/ROUND-02.md). Confira o remoto e rode `npm test`, `npm run build` e `npm run build:demo:web`.

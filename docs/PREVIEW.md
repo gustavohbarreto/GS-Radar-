@@ -1,5 +1,15 @@
 # Preview do GS Radar
 
+## Round 02
+
+- [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/79695f2cb6a2dcf4bb848b10f4327c09b92a5a71/gs-radar.html)
+- [Abrir com a largura mobile em janela ampla](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/79695f2cb6a2dcf4bb848b10f4327c09b92a5a71/gs-radar.html?modo=preview&tela=mobile)
+- [Arquivo interativo no GitHub](https://github.com/gustavohbarreto/GS-Radar-/blob/79695f2cb6a2dcf4bb848b10f4327c09b92a5a71/gs-radar.html)
+
+O código `494a772` gerou o HTML em `preview-demo`. No mobile, toque no banner para ver o catálogo inteiro, no indicador Leilões de hoje para ver os eventos e na lixeira da ficha para testar a confirmação. O descarte fica salvo no navegador da demonstração. A API autenticada foi testada separadamente com duas sessões locais. Consulte o [relatório e as capturas](ROUND-02.md) para as diferenças visuais em aberto.
+
+## Checkpoint anterior 4.0.6
+
 A demonstração de 30/11/2026 pode ser usada no navegador sem login. Os lotes, lances e fotografias da ficha demonstrativa são fictícios. Favoritos são armazenados no navegador. Ações que exigem Worker, credenciais ou leiloeiros ficam indisponíveis.
 
 - [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/8dba9d595852db2a218fffa40ebe53fdebf5b73c/gs-radar.html)
