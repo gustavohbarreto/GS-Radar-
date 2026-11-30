@@ -209,6 +209,30 @@ input[type="checkbox"] {
   color: #fbf7ff;
   padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
+.preview-mobile .mobile-shell {
+  max-width: 414px;
+  container-type: inline-size;
+}
+.preview-mobile .bottom-nav {
+  width: min(100%, 414px);
+}
+.preview-mobile .hero {
+  min-height: clamp(166px, 48cqi, 218px);
+}
+.preview-mobile .hero h1 {
+  font-size: clamp(25px, 7cqi, 38px);
+}
+.preview-mobile .hero p {
+  font-size: clamp(12px, 3.65cqi, 16px);
+}
+.preview-mobile .section-heading h1,
+.preview-mobile .detail-title h1 {
+  font-size: clamp(22px, 6.1cqi, 31px);
+}
+.preview-mobile .category-card img,
+.preview-mobile .category-icon {
+  height: clamp(70px, 25cqi, 141px);
+}
 .mobile-header {
   display: flex;
   align-items: center;

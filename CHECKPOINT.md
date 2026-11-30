@@ -1,8 +1,8 @@
-# Checkpoint 4.0.4 · Fundação funcional
+# Checkpoint 4.0.5 · Demonstração navegável
 
-**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `ab63342`.**
+**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `783bf36`.**
 
-1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. Demonstrativo segregado da build operacional.
+1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. A demonstração tem build navegável própria, segregada da build operacional. O [reaproveitamento da loja](docs/REAPROVEITAMENTO.md) foi auditado em leitura.
 2. **Parcial.** Worker/D1, autenticação Google, administração de usuários, Copart via Apify, ciclo e limite financeiro, reserva, importação e alertas financeiros. Homologação com credenciais e recursos do titular pendente.
 3. **A iniciar.** Ingestão completa de outras fontes, alerta Telegram de oportunidades, análises de venda completas, retenção, backup operacional, recuperação e verificação iPhone.
 4. **Decisões.** React/Vite, Cloudflare Workers, D1 e Google OIDC. Copart em build 0.2.23 com detalhes e preferências originais. Só Honda Fit é descoberto pelo adaptador implementado.

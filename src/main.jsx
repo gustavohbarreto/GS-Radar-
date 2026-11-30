@@ -7,9 +7,12 @@ import { Mobile } from "./mobile.jsx";
 import { Desktop } from "./desktop.jsx";
 import { Brand, Notice } from "./ui.jsx";
 
+const query = new URLSearchParams(location.search);
 const demo =
-  import.meta.env.DEV && !new URLSearchParams(location.search).has("api");
+  import.meta.env.MODE === "preview" || (import.meta.env.DEV && !query.has("api"));
+const demoMobile = demo && query.get("tela") === "mobile";
 const viewport = window.matchMedia("(max-width: 760px)");
+if (demoMobile) document.body.classList.add("preview-mobile");
 
 function readRoute() {
   const [path, ...segments] = location.hash.replace(/^#/, "").split("/");
@@ -65,7 +68,7 @@ function Access({ busy, message }) {
 }
 
 function App({ initialData = null }) {
-  const [mobile, setMobile] = useState(viewport.matches);
+  const [mobile, setMobile] = useState(demoMobile || viewport.matches);
   const [[route, item], setRoute] = useState(readRoute);
   const [data, setData] = useState(initialData);
   const [busy, setBusy] = useState(!demo);
@@ -89,7 +92,7 @@ function App({ initialData = null }) {
       setRoute(readRoute());
       window.scrollTo(0, 0);
     };
-    const onViewport = () => setMobile(viewport.matches);
+    const onViewport = () => setMobile(demoMobile || viewport.matches);
     window.addEventListener("hashchange", onRoute);
     viewport.addEventListener("change", onViewport);
     if (!demo) reload();
@@ -233,5 +236,5 @@ if (demo) {
 } else {
   root.render(<App />);
 }
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (import.meta.env.PROD && !demo && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});

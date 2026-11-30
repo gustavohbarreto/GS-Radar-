@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
+    "build:demo": "vite build --mode preview --base ./ --outDir dist-demo",
+    "preview:demo": "vite preview --mode preview --outDir dist-demo --host 0.0.0.0",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

@@ -18,3 +18,6 @@ npm run build
 O servidor Vite local usa um catálogo demonstrativo claramente identificado, com datas relativas ao relógio local e favoritos salvos neste navegador. O build operacional usa a API do Worker e depende de autenticação e D1.
 
 Retome a partir de [AGENTS.md](AGENTS.md), [PROJECT_SPEC.md](PROJECT_SPEC.md), [CHECKPOINT.md](CHECKPOINT.md) e [DECISIONS.md](DECISIONS.md). A [matriz de aceite](docs/ACCEPTANCE.md) registra o estado das funcionalidades.
+# Demonstração local
+
+Execute `npm run build:demo` e `npm run preview:demo` para testar uma compilação independente em `dist-demo`. Em uma janela ampla, `?tela=mobile` exibe a interface mobile. Os dados são fictícios e as ações externas ficam desativadas.

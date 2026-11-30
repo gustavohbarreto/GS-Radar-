@@ -56,7 +56,7 @@ function Home({ data, today, favorites, news }) {
           <span />
         </div>
         <img
-          src="/assets/dog.webp"
+          src={`${import.meta.env.BASE_URL}assets/dog.webp`}
           alt="Cachorro de gravata com as patas erguidas"
           fetchPriority="high"
         />

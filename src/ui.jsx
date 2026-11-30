@@ -37,7 +37,7 @@ export const nav = [
 export function Brand() {
   return (
     <a href="#home" className="brand" aria-label="GS Radar, início">
-      <img src="/assets/radar.svg" alt="" />
+      <img src={`${import.meta.env.BASE_URL}assets/radar.svg`} alt="" />
       <span>GS Radar</span>
     </a>
   );

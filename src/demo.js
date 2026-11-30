@@ -14,7 +14,7 @@ const groups = [
     model: "Fit",
     yearMin: 2004,
     yearMax: 2012,
-    image: "/assets/fit-older.webp",
+    image: `${import.meta.env.BASE_URL}assets/fit-older.webp`,
   },
   {
     id: "fit-newer",
@@ -22,7 +22,7 @@ const groups = [
     model: "Fit",
     yearMin: 2013,
     includeNextYear: true,
-    image: "/assets/fit-newer.webp",
+    image: `${import.meta.env.BASE_URL}assets/fit-newer.webp`,
   },
 ];
 
@@ -119,7 +119,7 @@ export function demoData() {
     integrations,
     runs: [],
     favoriteIds: readDemoFavorites(),
-    session: { name: "Gustavo", role: "admin", demo: true },
+    session: { name: "Visitante", role: "admin", demo: true },
   };
 }
 
