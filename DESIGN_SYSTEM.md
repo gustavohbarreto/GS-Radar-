@@ -1,0 +1,15 @@
+# Design system
+
+Inter variável. Fundo #141319, superfícies #22212A, ação #713CBB, acento #A78BFA, seleção #493478, sucesso #4ADE80, favorito #EAB54D, erro #EF4444, texto secundário #A1A1AA. O radar roxo acompanha o nome GS Radar. Controles usam foco visível, ícones de traço e bordas arredondadas.
+
+## Referências visuais
+
+| Material | Aplicação |
+|---|---|
+| Mobile A, Home individual | Prioridade para a home, foto do cachorro com gravata, texto, quatro métricas, três entradas e barra inferior. |
+| Mobile B, quatro telas | Fonte principal para grade de categorias, dias de leilão, favoritos e abas Início, Carros, Leilões, Favoritos. |
+| Mobile C, fluxo de veículos | Lista interna e ficha. Preserve galeria, abas, favorito e link original. Ações de administração pertencem ao desktop. |
+| Mobile D, foto original | Derivação limpa para o banner, mantendo a pose e a gravata. |
+| Desktop boards 01–06 | Tokens, dashboard/calendário, inventário/favoritos, ficha, histórico/analytics e automações. |
+
+Os mockups são material de comparação. A implementação usa componentes reais, sem moldura de aparelho, status fictício ou imagens inteiras de tela como fundo.

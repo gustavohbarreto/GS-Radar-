@@ -1,2 +1,20 @@
-# GS-Radar-
-Leilão
+# GS Radar
+
+Aplicação brasileira para acompanhar veículos e eventos de leilão. O desktop oferece a operação administrativa. O mobile tem quatro abas de consulta e funciona como PWA.
+
+O repositório oficial pertence a **Gustavo Henrique Barreto** (`gustavohbarreto`).
+
+## Desenvolvimento
+
+Requer Node.js 22.13 ou superior.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+O servidor Vite local usa um catálogo demonstrativo claramente identificado, com datas relativas ao relógio local e favoritos salvos neste navegador. O build operacional usa a API do Worker e depende de autenticação e D1.
+
+Retome a partir de [AGENTS.md](AGENTS.md), [PROJECT_SPEC.md](PROJECT_SPEC.md), [CHECKPOINT.md](CHECKPOINT.md) e [DECISIONS.md](DECISIONS.md). A [matriz de aceite](docs/ACCEPTANCE.md) registra o estado das funcionalidades.
