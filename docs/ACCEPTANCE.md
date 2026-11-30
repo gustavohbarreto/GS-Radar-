@@ -1,14 +1,24 @@
-# Matriz de aceite
+# Matriz de aceite 4.0
 
-| Requisito | Estado |
-|---|---|
-| Fundação documentada no GitHub | Validado |
-| Desktop e quatro abas mobile | Implementado com demonstração |
-| Comparação visual e instalação iPhone | Bloqueado pelo preview e homologação |
-| Google OIDC e permissões em D1 | Não iniciado |
-| Categorias, calendário, favoritos e ficha | Não iniciado |
-| Copart operacional com autorização e custo verificados | Bloqueado por dependência externa |
-| Persistência incremental e orçamento | Não iniciado |
-| Integrações complementares autorizadas | Bloqueado por dependência externa |
-| Execução diária, alertas e Telegram | Não iniciado |
-| Histórico comercial e retenção | Não iniciado |
+| Critério | Estado | Evidência ou limite |
+|---|---|---|
+| Repositório, titularidade e checkpoints em `main` | Validado | Histórico do titular preservado, push confirmado com SHA remoto. |
+| Design system, instrumentos do desktop e quatro abas mobile | Implementado | Componentes React, foto aprovada adaptada e demonstração segregada. |
+| Compilação e shell PWA | Testado | Build Vite, manifesto, ícones e cache offline do shell. |
+| Comparação visual, iPhone e instalação PWA | Bloqueado por dependência externa | O relay do preview não abriu a porta 4173. Safari físico e instalação aguardam homologação. |
+| Worker e migração D1 inicial | Testado | SQL e rotas exercitados com SQLite local. Empacotamento Wrangler sem deploy. |
+| OAuth Google e autorização | Em desenvolvimento | State, nonce, PKCE e cookies testados localmente. Callback completo com conta real e D1 remoto pendentes. |
+| Favoritos por usuário e ações administrativas | Testado | Isolamento, operação idempotente, revogação, motivação de descarte e restauração em banco local. |
+| Categorias, agenda, ficha, histórico de preços e motivo de pendência | Implementado | UI e API integráveis. Catálogo operacional depende de carga autorizada. |
+| Copart descoberta, normalização e persistência incremental | Testado | Actor 0.2.23 simulado. Deduplicação e lote histórico 1192440 cobertos. |
+| Copart operacional com autorização e franquia reais | Bloqueado por dependência externa | Titular deve confirmar permissões, saldo e credencial. Provas anteriores foram manuais. |
+| Proteção financeira, pausa e alertas | Testado | Teto por execução, bloqueio projetado, concorrência e deduplicação exercitados com respostas simuladas. |
+| Agendamento e Telegram financeiro | Implementado | Gatilhos e segredos desativados no exemplo. Notificação real pendente. |
+| Notificações Telegram para oportunidades | Não iniciado | Falta incorporar os três tipos de oportunidade ao fluxo. |
+| Freitas, Palácio e Superbid | Em desenvolvimento | Diagnóstico HTTP autorizado reaproveitado. Produção, ingestão e Worker remoto pendentes. |
+| Sodré e Loop | Bloqueado por dependência externa | Cobertura Sodré e autorização Loop pendentes. |
+| Ranking inicial e histórico comercial | Em desenvolvimento | Distinção entre lance observado e venda confirmada. Faltam ingestão de resultados, estatísticas completas e retenção. |
+| Administração avançada, backup e recuperação | Não iniciado | A primeira migração já preserva auditoria e observações. |
+| Segurança e validação operacional completas | Em desenvolvimento | Testes locais básicos executados. Homologação e política de produção pendentes. |
+
+A meta de 90% será medida após homologação. Os requisitos críticos condicionam a aprovação operacional.

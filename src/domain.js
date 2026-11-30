@@ -7,9 +7,27 @@ export const sources = {
   sodre: "Sodré Santoro",
   loop: "Loop Leilões",
 };
-export const periods = ["Hoje", "Amanhã", "Daqui a 2 dias", "Daqui a 3 dias", "Daqui a 4 dias", "Daqui a 5 dias", "Daqui a 6 dias", "Daqui a 7 dias ou mais"];
-const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
-const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 2 });
+export const periods = [
+  "Hoje",
+  "Amanhã",
+  "Daqui a 2 dias",
+  "Daqui a 3 dias",
+  "Daqui a 4 dias",
+  "Daqui a 5 dias",
+  "Daqui a 6 dias",
+  "Daqui a 7 dias ou mais",
+];
+const dateKey = new Intl.DateTimeFormat("en-CA", {
+  timeZone: zone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const currency = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  maximumFractionDigits: 2,
+});
 const number = new Intl.NumberFormat("pt-BR");
 
 export function saoPauloDay(value = new Date()) {
@@ -22,25 +40,44 @@ export function dayDistance(value, reference = new Date()) {
   if (!value) return null;
   const date = saoPauloDay(value);
   const today = saoPauloDay(reference);
-  return date && today ? (Date.parse(date) - Date.parse(today)) / 86400000 : null;
+  return date && today
+    ? (Date.parse(date) - Date.parse(today)) / 86400000
+    : null;
 }
 
 export function dayLabel(offset, reference = new Date()) {
   const time = Date.parse(saoPauloDay(reference)) + offset * 86400000;
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", day: "2-digit", month: "2-digit", weekday: "long" }).format(time);
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "2-digit",
+    weekday: "long",
+  }).format(time);
 }
 
 export function fullDate(value) {
   if (!value) return "Aguardando agendamento";
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: zone, dateStyle: "short", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: zone,
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
 }
 
 export function hour(value) {
-  return value ? new Intl.DateTimeFormat("pt-BR", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "—";
+  return value
+    ? new Intl.DateTimeFormat("pt-BR", {
+        timeZone: zone,
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(value))
+    : "—";
 }
 
 export function formatMoney(value) {
-  return Number.isInteger(value) ? currency.format(value / 100) : "Indisponível";
+  return Number.isInteger(value)
+    ? currency.format(value / 100)
+    : "Indisponível";
 }
 
 export function compactNumber(value) {
@@ -48,29 +85,51 @@ export function compactNumber(value) {
 }
 
 export function normalized(value) {
-  return String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").trim();
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("pt-BR")
+    .trim();
 }
 
 export function categoryLabel(group) {
   if (group.yearMax) return `${group.yearMin} a ${group.yearMax}`;
-  if (group.includeNextYear) return `${group.yearMin} a ${Number(saoPauloDay().slice(0, 4)) + 1}`;
+  if (group.includeNextYear)
+    return `${group.yearMin} a ${Number(saoPauloDay().slice(0, 4)) + 1}`;
   return `${group.yearMin} em diante`;
 }
 
 export function belongs(vehicle, category) {
-  const ceiling = category.yearMax || (category.includeNextYear ? Number(saoPauloDay().slice(0, 4)) + 1 : Infinity);
-  return normalized(vehicle.brand) === normalized(category.brand) &&
+  const ceiling =
+    category.yearMax ||
+    (category.includeNextYear
+      ? Number(saoPauloDay().slice(0, 4)) + 1
+      : Infinity);
+  return (
+    normalized(vehicle.brand) === normalized(category.brand) &&
     normalized(vehicle.model) === normalized(category.model) &&
-    Number.isInteger(vehicle.yearModel) && vehicle.yearModel >= category.yearMin && vehicle.yearModel <= ceiling;
+    Number.isInteger(vehicle.yearModel) &&
+    vehicle.yearModel >= category.yearMin &&
+    vehicle.yearModel <= ceiling
+  );
 }
 
 export function active(vehicle, reference = new Date()) {
   const days = dayDistance(vehicle.auctionAt, reference);
-  return vehicle.status === "eligible" && !vehicle.discarded && days !== null && days >= 0;
+  return (
+    vehicle.status === "eligible" &&
+    !vehicle.discarded &&
+    days !== null &&
+    days >= 0 &&
+    (!vehicle.auctionEnd ||
+      Date.parse(vehicle.auctionEnd) > +new Date(reference))
+  );
 }
 
 export function withinPeriod(vehicle, period, reference = new Date()) {
   if (period === "all") return true;
   const days = dayDistance(vehicle.auctionAt, reference);
-  return days !== null && (period === "7" ? days >= 7 : days === Number(period));
+  return (
+    days !== null && (period === "7" ? days >= 7 : days === Number(period))
+  );
 }

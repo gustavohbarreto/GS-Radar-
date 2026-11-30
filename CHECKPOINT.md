@@ -1,14 +1,17 @@
-# Checkpoint 4.0.2 · Base visual
+# Checkpoint 4.0.3 · Fundação funcional
 
-30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `c896c78`.
+**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `a86d9b9`.**
 
-- Concluído. Fundação remota, primeira experiência desktop, quatro abas mobile, detalhe e assets de PWA. Demonstração usa fixtures isoladas. Ilustrações são assets de categoria.
-- Em desenvolvimento. Worker/D1, login Google, API, proteção financeira e Copart.
-- A iniciar. Homologação remota, segundo ambiente, integrações complementares, alertas Telegram e histórico comercial completo.
-- Decisões. Consulte DECISIONS.md. Assets e hierarquia das referências em DESIGN_SYSTEM.md.
-- Problemas conhecidos. O relay do preview gerenciado na porta 4173 não iniciou. A comparação no navegador e instalação no iPhone aguardam nova execução.
-- Testes. Build Vite concluído. O primeiro checkpoint foi confirmado em `origin/main`.
-- Integrações. Estado em INTEGRATIONS.md. Nenhuma fonte foi ativada nesta sessão.
-- D1/deploy. Em preparação local. Nenhum recurso remoto de infraestrutura criado.
-- Variáveis. `APP_ORIGIN`, OAuth Google, e-mail do titular, binding `DB` e parâmetros Apify descritos no próximo bloco.
-- Retomada. Confira Git, execute o build e continue nas rotas de API e na verificação visual.
+1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. Demonstrativo segregado da build operacional.
+2. **Parcial.** Worker/D1, autenticação Google, administração de usuários, Copart via Apify, ciclo e limite financeiro, reserva, importação e alertas financeiros. Homologação com credenciais e recursos do titular pendente.
+3. **A iniciar.** Ingestão completa de outras fontes, alerta Telegram de oportunidades, análises de venda completas, retenção, backup operacional, recuperação e verificação iPhone.
+4. **Decisões.** React/Vite, Cloudflare Workers, D1 e Google OIDC. Copart em build 0.2.23 com detalhes e preferências originais. Só Honda Fit é descoberto pelo adaptador implementado.
+5. **Problemas.** Preview gerenciado não abriu a porta 4173 em duas tentativas. A distribuição carece de QA comparativa no navegador. Fotos de categoria são ilustrativas e a galeria operacional depende da fonte.
+6. **Testes.** Treze testes locais aprovados. Vite e Wrangler dry-run funcionaram. Execuções externas simuladas.
+7. **Integrações validadas.** Evidências históricas registradas em INTEGRATIONS.md. Contratos Copart e diagnóstico Superbid exercitados com respostas simuladas.
+8. **Integrações pendentes.** Copart real autorizada; Freitas, Palácio e Superbid no Worker; Sodré somente descoberta; Loop desativada; Telegram real.
+9. **Banco.** Migração `migrations/0001_core.sql` disponível e exercitada em SQLite local. Nenhum banco D1 remoto foi criado.
+10. **Deploy.** Empacotado localmente com dry-run. Worker, D1 e Crons não publicados.
+11. **Configuração.** `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, binding `DB`, parâmetros `COPART_AUTHORIZED`, `APIFY_*`, `HTTP_AUTHORIZED_SOURCES` e `TELEGRAM_*`. Lista e exemplos em `.dev.vars.example`.
+12. **Próxima tarefa.** Restabelecer preview para homologação desktop/mobile. Preparar ambiente de teste do titular, depois validar login, isolamento e a primeira execução Copart dentro da franquia real.
+13. **Continuidade.** Leia AGENTS.md, PROJECT_SPEC.md, DECISIONS.md e a matriz em docs/ACCEPTANCE.md. Confira o SHA de `origin/main`, rode testes e build e use DEPLOYMENT.md para a homologação.

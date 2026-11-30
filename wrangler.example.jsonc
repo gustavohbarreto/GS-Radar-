@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/",
+  "name": "gs-radar",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*"],
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {"binding": "DB", "database_name": "gs-radar", "database_id": "CONFIGURAR_ID_DO_TITULAR", "migrations_dir": "./migrations"}
+  ],
+  "observability": {"enabled": true, "head_sampling_rate": 0.1}
+}
