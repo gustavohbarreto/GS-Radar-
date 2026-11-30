@@ -42,7 +42,6 @@ try {
     "dog.webp",
     "fit-older.webp",
     "fit-newer.webp",
-    "favoritos-jade.webp",
   ]) {
     const mime = file.endsWith(".svg") ? "image/svg+xml" : "image/webp";
     const contents = await readFile(join(temporary, "assets", file));

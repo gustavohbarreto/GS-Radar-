@@ -1,4 +1,6 @@
 import React from "react";
+import bierbaumChopp from "./assets/favorites/bierbaum-chopp.png";
+import therezopolisJade from "./assets/favorites/therezopolis-jade.png";
 import {
   Bell,
   CalendarDays,
@@ -150,17 +152,27 @@ function FavoriteGroups({ today, other }) {
         {[
           [
             "today",
-            "Favoritos de hoje",
-            "Leilões que acontecem hoje",
+            <>
+              Favoritos <br />
+              de hoje
+            </>,
+            <>
+              Leilões que <br />
+              acontecem hoje
+            </>,
             today.length,
-            null,
+            bierbaumChopp,
           ],
           [
             "future",
-            "Favoritos de outros dias",
+            <>
+              Favoritos <br />
+              de outros <br />
+              dias
+            </>,
             "Próximos leilões",
             other.length,
-            `${import.meta.env.BASE_URL}assets/favoritos-jade.webp`,
+            therezopolisJade,
           ],
         ].map(([key, title, subtitle, count, art]) => (
           <a
@@ -168,7 +180,7 @@ function FavoriteGroups({ today, other }) {
             href={`#favorite-group/${key}`}
             key={key}
           >
-            {art && <img className="favorite-art" src={art} alt="" />}
+            <img className="favorite-art" src={art} alt="" />
             <div className="favorite-feature-copy">
               <strong>{title}</strong>
               <small>{subtitle}</small>
@@ -364,7 +376,7 @@ export function Mobile({ route, item, data, onFavorite, onLogout, onExclude }) {
   }
   return (
     <div
-      className={`mobile-shell ${route === "today-auctions" || route === "favorites" ? "mobile-neon" : ""}`}
+      className={`mobile-shell${route === "favorites" ? " mobile-neon favorites-screen" : route === "today-auctions" ? " mobile-neon" : ""}`}
     >
       <Header route={route} hasNews={news.length > 0} />
       <main className="mobile-content" id="conteudo" tabIndex={-1}>
