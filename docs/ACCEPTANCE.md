@@ -8,7 +8,8 @@
 | Triagem de Gustavo e Salomão, auditoria, restauração, novidades | Testados com duas contas isoladas em SQLite e API local. |
 | Coleta de 24 h, reconciliação, cobertura e US$ 5 gratuitos | Testados com Actor simulado. Ativação operacional depende de acordo e conta autorizados. |
 | Investigação das 16 fontes | Evidência individual documentada. Nenhuma nova fonte HTTPS homologada. |
-| Fidelidade dos Anexos 01 e 02 | Parcial. Aguardando logos autorizados e os recortes fotográficos exatos dos Favoritos. |
+| Fidelidade da tela de Favoritos | Testada com os dois PNGs originais, comparação normalizada e navegação. [Evidência](FAVORITOS-FINAL.md) |
+| Fidelidade de Leilões de hoje | Layout validado localmente. Os logos aguardam autorização. |
 | Google, Workers/D1, PWA e leiloeiros reais | Aguardam homologação externa. |
 
 ## Primeira etapa

@@ -1,5 +1,9 @@
 # Histórico
 
+## Checkpoint 4.1.1 · Favoritos
+
+- Composição dos dois cards calibrada com a referência e os PNGs originais do titular. Preview e evidência lado a lado publicados.
+
 ## Round 02 · Checkpoint 4.1.0
 
 - Banner interativo, catálogo combinável, evento de hoje e novos cards de favoritos no mobile.

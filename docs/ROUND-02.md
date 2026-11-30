@@ -1,5 +1,7 @@
 # Round 02 · Evolução do GS Radar
 
+A pendência dos recortes de Favoritos desta primeira entrega foi encerrada no [checkpoint 4.1.1](FAVORITOS-FINAL.md).
+
 ## Auditoria de partida
 
 Em 30/11/2026, `origin/main` estava em `f8f1afe` e `preview-demo` em `8dba9d5`. O checkpoint era 4.0.6. A árvore estava limpa. `npm test` passou com 14 testes e `npm run build` compilou o frontend operacional antes de qualquer alteração.

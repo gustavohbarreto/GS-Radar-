@@ -1,6 +1,14 @@
 # Preview do GS Radar
 
-## Round 02
+## Round 02 · Favoritos finalizado
+
+- [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/10b66fbeaa19d44d442ee8745d8f21234a0986af/gs-radar.html)
+- [Abrir diretamente em Favoritos no celular](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/10b66fbeaa19d44d442ee8745d8f21234a0986af/gs-radar.html#favorites)
+- [Abrir Favoritos em largura mobile no computador](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/10b66fbeaa19d44d442ee8745d8f21234a0986af/gs-radar.html?modo=preview&tela=mobile#favorites)
+
+O [registro visual de Favoritos](FAVORITOS-FINAL.md) contém as origens dos PNGs, as medições e a comparação. O catálogo é demonstrativo.
+
+## Round 02 · Primeira publicação
 
 - [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/79695f2cb6a2dcf4bb848b10f4327c09b92a5a71/gs-radar.html)
 - [Abrir com a largura mobile em janela ampla](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/79695f2cb6a2dcf4bb848b10f4327c09b92a5a71/gs-radar.html?modo=preview&tela=mobile)
