@@ -1,13 +1,13 @@
-# Checkpoint 4.0.3 · Fundação funcional
+# Checkpoint 4.0.4 · Fundação funcional
 
-**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `32343e9`.**
+**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `ab63342`.**
 
 1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. Demonstrativo segregado da build operacional.
 2. **Parcial.** Worker/D1, autenticação Google, administração de usuários, Copart via Apify, ciclo e limite financeiro, reserva, importação e alertas financeiros. Homologação com credenciais e recursos do titular pendente.
 3. **A iniciar.** Ingestão completa de outras fontes, alerta Telegram de oportunidades, análises de venda completas, retenção, backup operacional, recuperação e verificação iPhone.
 4. **Decisões.** React/Vite, Cloudflare Workers, D1 e Google OIDC. Copart em build 0.2.23 com detalhes e preferências originais. Só Honda Fit é descoberto pelo adaptador implementado.
 5. **Problemas.** Preview gerenciado não abriu a porta 4173 em duas tentativas. A distribuição carece de QA comparativa no navegador. Fotos de categoria são ilustrativas e a galeria operacional depende da fonte.
-6. **Testes.** Treze testes locais aprovados. Vite e Wrangler dry-run funcionaram. Execuções externas simuladas.
+6. **Testes.** Quatorze testes locais aprovados. Vite e Wrangler dry-run funcionaram. Execuções externas simuladas. Uma falha confirmada da Copart preserva o intervalo, inclusive em coleta manual.
 7. **Integrações validadas.** Relatórios, scripts e resumos históricos das etapas 01 a 01.3 em [docs/provas-etapa-01](docs/provas-etapa-01/README.md). Contratos Copart e diagnóstico Superbid exercitados com respostas simuladas.
 8. **Integrações pendentes.** Copart real autorizada; Freitas, Palácio e Superbid no Worker; Sodré somente descoberta; Loop desativada; Telegram real.
 9. **Banco.** Migração `migrations/0001_core.sql` disponível e exercitada em SQLite local. O proxy local D1 não completou o teste em workerd. Nenhum banco D1 remoto foi criado.

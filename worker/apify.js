@@ -131,7 +131,7 @@ export async function startCopart(env, actorId, now = new Date()) {
     );
   }
   const previous = await env.DB.prepare(
-    "SELECT started_at FROM sync_runs WHERE source='copart' AND state!='failed' ORDER BY started_at DESC LIMIT 1",
+    "SELECT started_at FROM sync_runs WHERE source='copart' ORDER BY started_at DESC LIMIT 1",
   ).first();
   const decision = evaluateBudget({
     amount,
@@ -143,12 +143,17 @@ export async function startCopart(env, actorId, now = new Date()) {
   if (!decision.allowed) return blocked(decision.reason);
 
   const id = crypto.randomUUID(),
-    clock = now.toISOString();
+    clock = now.toISOString(),
+    cutoff = new Date(
+      +now - decision.intervalHours * 3600 * 1000,
+    ).toISOString();
   try {
     const saved = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO sync_runs(id,source,state,started_at,budget_cycle,budget_micros,reserved_micros,expected_items)
-        SELECT ?,'copart','reserving',?,?,?,?,? WHERE (SELECT paused FROM integrations WHERE source='copart')=0`,
+        SELECT ?,'copart','reserving',?,?,?,?,?
+        WHERE (SELECT paused FROM integrations WHERE source='copart')=0
+        AND NOT EXISTS (SELECT 1 FROM sync_runs WHERE source='copart' AND started_at>?)`,
       ).bind(
         id,
         clock,
@@ -156,13 +161,17 @@ export async function startCopart(env, actorId, now = new Date()) {
         amount,
         decision.cap,
         maxItems,
+        cutoff,
       ),
       env.DB.prepare(
-        "INSERT INTO audit_log(actor_id,action,subject,created_at) VALUES (?,'apify_reserve',?,?)",
-      ).bind(actorId, id, clock),
+        `INSERT INTO audit_log(actor_id,action,subject,created_at)
+        SELECT ?,'apify_reserve',?,? WHERE EXISTS (SELECT 1 FROM sync_runs WHERE id=?)`,
+      ).bind(actorId, id, clock, id),
     ]);
     if (!saved[0]?.meta?.changes)
-      return blocked("A integração foi pausada antes da execução.");
+      return blocked(
+        "A integração foi pausada ou já tem uma execução neste intervalo.",
+      );
   } catch {
     return blocked("Outra execução adquiriu a reserva de sincronização.");
   }

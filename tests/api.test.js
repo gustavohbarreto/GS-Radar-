@@ -422,6 +422,58 @@ test("erro ambíguo no início mantém a reserva e impede nova cobrança", async
   );
 });
 
+test("falha confirmada do Actor mantém o intervalo também na coleta manual", async (t) => {
+  const env = fixture();
+  Object.assign(env, {
+    COPART_AUTHORIZED: "true",
+    APIFY_API_TOKEN: "credencial-de-teste",
+    APIFY_FREE_BUDGET_MICROS: "5000000",
+  });
+  const started = new Date().toISOString();
+  env.DB.sql
+    .prepare(
+      `INSERT INTO sync_runs(id,source,state,started_at,budget_cycle,budget_micros,reserved_micros,expected_items,spent_micros)
+     VALUES ('failed-run','copart','failed',?,'test-cycle',5000000,3200,1,3200)`,
+    )
+    .run(started);
+
+  let starts = 0;
+  t.mock.method(globalThis, "fetch", async (url, { method }) => {
+    if (method === "POST") {
+      starts++;
+      return Response.json({ data: { id: "testRun02" } });
+    }
+    assert.ok(url.endsWith("/limits"));
+    return Response.json({
+      data: {
+        monthlyUsageCycle: { startAt: "2025-01-01", endAt: "2099-01-01" },
+        current: { monthlyUsageUsd: 2.7, activeActorJobCount: 0 },
+        limits: { maxMonthlyUsageUsd: 5 },
+      },
+    });
+  });
+
+  const response = await worker.fetch(
+    request("/api/admin/sync", "admin", {}),
+    env,
+  );
+  assert.equal(response.status, 409);
+  assert.match((await response.json()).error, /intervalo de 48 h/);
+  assert.equal(starts, 0);
+
+  const priorDay = new Date(
+    Date.parse(started) - 49 * 3600 * 1000,
+  ).toISOString();
+  env.DB.sql
+    .prepare("UPDATE sync_runs SET started_at=? WHERE id='failed-run'")
+    .run(priorDay);
+  assert.equal(
+    (await worker.fetch(request("/api/admin/sync", "admin", {}), env)).status,
+    202,
+  );
+  assert.equal(starts, 1);
+});
+
 test("execução bloqueia antes de 80%, registra alerta único e nunca inicia o Actor", async (t) => {
   const env = fixture();
   Object.assign(env, {
