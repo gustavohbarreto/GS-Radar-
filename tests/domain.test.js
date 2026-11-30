@@ -5,6 +5,7 @@ import {
   belongs,
   dayDistance,
   saoPauloDay,
+  shortDayLabel,
   withinPeriod,
 } from "../src/domain.js";
 import { evaluateBudget } from "../worker/budget.js";
@@ -43,6 +44,8 @@ test("datas e agrupamentos usam o dia civil de Brasília e ano-modelo", () => {
   const reference = "2026-11-30T01:00:00Z";
   assert.equal(saoPauloDay(reference), "2026-11-29");
   assert.equal(dayDistance(historical.auctionStart, reference), 1);
+  assert.equal(shortDayLabel(0, true, reference), "29/11 · Domingo");
+  assert.equal(shortDayLabel(7, false, reference), "06/12");
   const lot = normalizeCopart(
     { ...historical, yearManufacture: 2012, yearModel: 2013 },
     groups,

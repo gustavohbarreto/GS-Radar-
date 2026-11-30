@@ -9,7 +9,8 @@ import { Brand, Notice } from "./ui.jsx";
 
 const query = new URLSearchParams(location.search);
 const demo =
-  import.meta.env.MODE === "preview" || (import.meta.env.DEV && !query.has("api"));
+  import.meta.env.MODE === "preview" ||
+  (import.meta.env.DEV && !query.has("api"));
 const demoMobile = demo && query.get("tela") === "mobile";
 const viewport = window.matchMedia("(max-width: 760px)");
 if (demoMobile) document.body.classList.add("preview-mobile");
@@ -103,6 +104,18 @@ function App({ initialData = null }) {
   }, []);
 
   useEffect(() => {
+    if (!demo || !data) return;
+    try {
+      localStorage.setItem(
+        "gs-radar-demo-favorites",
+        JSON.stringify(data.favoriteIds),
+      );
+    } catch {
+      // A demonstração continua interativa sem armazenamento neste navegador.
+    }
+  }, [data?.favoriteIds]);
+
+  useEffect(() => {
     if (demo || !data || route !== "lot" || !item) return;
     let current = true;
     request(`/api/vehicles/${encodeURIComponent(item)}`)
@@ -146,16 +159,19 @@ function App({ initialData = null }) {
     }
   }
   async function onFavorite(id) {
-    const favorite = !data.favoriteIds.includes(id);
     if (demo) {
-      const ids = favorite
-        ? [id, ...data.favoriteIds]
-        : data.favoriteIds.filter((value) => value !== id);
-      localStorage.setItem("gs-radar-demo-favorites", JSON.stringify(ids));
-      setData((prev) => ({ ...prev, favoriteIds: ids }));
+      setData((prev) => ({
+        ...prev,
+        favoriteIds: prev.favoriteIds.includes(id)
+          ? prev.favoriteIds.filter((value) => value !== id)
+          : [id, ...prev.favoriteIds],
+      }));
       return;
     }
-    await action("/api/favorites", { id, favorite });
+    await action("/api/favorites", {
+      id,
+      favorite: !data.favoriteIds.includes(id),
+    });
   }
   function onDiscard(vehicle) {
     if (demo) {

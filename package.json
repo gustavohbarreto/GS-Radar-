@@ -8,6 +8,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "build:demo": "vite build --mode preview --base ./ --outDir dist-demo",
+    "build:demo:web": "node scripts/package-demo.mjs",
     "preview:demo": "vite preview --mode preview --outDir dist-demo --host 0.0.0.0",
     "test": "node --test tests/*.test.js"
   },

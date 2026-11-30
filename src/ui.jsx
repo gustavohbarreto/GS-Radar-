@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -8,11 +8,13 @@ import {
   ChevronRight,
   CircleAlert,
   ExternalLink,
+  Funnel,
   Gift,
   Gavel,
   House,
   ImageOff,
   MapPin,
+  Maximize,
   Search,
   Star,
 } from "lucide-react";
@@ -228,14 +230,14 @@ export function FilterList({ vehicles, favoriteIds, onFavorite }) {
   return (
     <>
       <div className="filter-row">
-        <label>
-          Filtrar{" "}
+        <label title="Filtrar por data">
+          <Funnel aria-hidden="true" />
           <select
             aria-label="Filtrar por data"
             value={period}
             onChange={(event) => setPeriod(event.target.value)}
           >
-            <option value="all">Todos os dias</option>
+            <option value="all">Filtrar</option>
             {periods.map((label, index) => (
               <option key={label} value={index}>
                 {label}
@@ -243,14 +245,14 @@ export function FilterList({ vehicles, favoriteIds, onFavorite }) {
             ))}
           </select>
         </label>
-        <label>
-          <ArrowDownUp /> Ordenar{" "}
+        <label title="Ordenar veículos">
+          <ArrowDownUp aria-hidden="true" />
           <select
             aria-label="Ordenar veículos"
             value={sort}
             onChange={(event) => setSort(event.target.value)}
           >
-            <option value="date">Data</option>
+            <option value="date">Ordenar por data</option>
             <option value="price">Menor lance</option>
           </select>
         </label>
@@ -301,10 +303,16 @@ export const indicators = [
 export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
   const [tab, setTab] = useState("info");
   const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
+  const dialog = useRef(null);
   const count = vehicle.images?.length ?? 0;
+  const shown = Math.min(index, count - 1);
   const fields = [
-    ["Ano/modelo", vehicle.yearModel],
+    [
+      "Ano/modelo",
+      vehicle.yearManufacture && vehicle.yearModel
+        ? `${vehicle.yearManufacture}/${vehicle.yearModel}`
+        : vehicle.yearModel,
+    ],
     ["Versão", vehicle.version],
     ["Motor", vehicle.engine],
     ["Câmbio", vehicle.transmission],
@@ -339,21 +347,24 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
   return (
     <div className="detail-layout">
       <div className="detail-media">
-        <div className="gallery-main">
+        <div className={`gallery-main${count > 1 ? " has-gallery" : ""}`}>
           {count ? (
             <button
               className="gallery-open"
-              onClick={() => setExpanded(true)}
+              onClick={() => dialog.current?.showModal()}
               aria-label="Ampliar fotografia"
             >
-              <VehicleImage vehicle={vehicle} index={index} />
+              <VehicleImage vehicle={vehicle} index={shown} />
+              <span className="gallery-expand" aria-hidden="true">
+                <Maximize />
+              </span>
             </button>
           ) : (
             <VehicleImage vehicle={vehicle} />
           )}
           {!!count && (
             <span>
-              {index + 1} / {count}
+              {shown + 1} / {count}
             </span>
           )}
         </div>
@@ -363,7 +374,7 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
               <button
                 key={url}
                 aria-label={`Foto ${i + 1}`}
-                aria-pressed={index === i}
+                aria-pressed={shown === i}
                 onClick={() => setIndex(i)}
               >
                 <VehicleImage vehicle={vehicle} index={i} />
@@ -371,23 +382,25 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
             ))}
           </div>
         )}
-        {expanded && (
+        {!!count && (
           <dialog
             className="image-dialog"
-            open
+            ref={dialog}
             aria-label="Fotografia ampliada"
-            onClick={() => setExpanded(false)}
           >
             <button
               type="button"
               className="secondary"
-              onClick={() => setExpanded(false)}
+              onClick={() => dialog.current?.close()}
               autoFocus
             >
               Fechar foto
             </button>
-            <VehicleImage vehicle={vehicle} index={index} />
+            <VehicleImage vehicle={vehicle} index={shown} />
           </dialog>
+        )}
+        {vehicle.illustrative && count > 0 && (
+          <p className="gallery-caption">Imagens ilustrativas da demonstração</p>
         )}
       </div>
       <div className="detail-body">
@@ -425,12 +438,15 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
           <b>
             <Gavel /> {sources[vehicle.source]}
           </b>
-          <span>
+          <span className="detail-location">
             <MapPin />{" "}
             {[vehicle.city, vehicle.state].filter(Boolean).join(" – ") ||
               "Local indisponível"}
           </span>
-          <span>{vehicle.damage || "Monta não informada"}</span>
+          <span className="detail-document">
+            <small>Documentação</small>
+            <b>{vehicle.document || "Não informada"}</b>
+          </span>
         </div>
         <div className="detail-tabs" role="group" aria-label="Seções da ficha">
           {[

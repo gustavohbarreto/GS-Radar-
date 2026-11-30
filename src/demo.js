@@ -1,4 +1,8 @@
 import { saoPauloDay, sources } from "./domain.js";
+import fitFront from "./demo-media/fit-2008-0.webp?inline";
+import fitRear from "./demo-media/fit-2008-1.webp?inline";
+import fitDash from "./demo-media/fit-2008-2.webp?inline";
+import fitSeats from "./demo-media/fit-2008-3.webp?inline";
 
 function schedule(offset, hour) {
   const utc = new Date(Date.parse(saoPauloDay()) + offset * 86400000)
@@ -66,7 +70,11 @@ const vehicles = samples.map(
     discarded: false,
     engine: year > 2012 ? "1.5 Flex" : "1.4 Flex",
     transmission: year > 2012 ? "Automático" : "Manual",
-    images: [year > 2012 ? groups[1].image : groups[0].image],
+    images:
+      i === 0
+        ? [fitFront, fitRear, fitDash, fitSeats]
+        : [year > 2012 ? groups[1].image : groups[0].image],
+    illustrative: true,
     description:
       "Ficha demonstrativa para conferir a navegação e a apresentação dos dados.",
     priceHistory: [
@@ -125,10 +133,13 @@ export function demoData() {
 
 export function readDemoFavorites() {
   try {
-    return JSON.parse(
+    const saved = JSON.parse(
       localStorage.getItem("gs-radar-demo-favorites") ||
         '["demo-1","demo-2","demo-3","demo-7"]',
     );
+    return Array.isArray(saved)
+      ? saved.filter((id) => typeof id === "string")
+      : [];
   } catch {
     return [];
   }

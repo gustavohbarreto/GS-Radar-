@@ -29,6 +29,10 @@ const currency = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 const number = new Intl.NumberFormat("pt-BR");
+const weekday = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "UTC",
+  weekday: "long",
+});
 
 export function saoPauloDay(value = new Date()) {
   const date = new Date(value);
@@ -53,6 +57,18 @@ export function dayLabel(offset, reference = new Date()) {
     month: "2-digit",
     weekday: "long",
   }).format(time);
+}
+
+export function shortDayLabel(
+  offset,
+  withWeekday = true,
+  reference = new Date(),
+) {
+  const time = Date.parse(saoPauloDay(reference)) + offset * 86400000;
+  const [, month, day] = new Date(time).toISOString().slice(0, 10).split("-");
+  if (!withWeekday) return `${day}/${month}`;
+  const name = weekday.format(time);
+  return `${day}/${month} · ${name[0].toUpperCase()}${name.slice(1)}`;
 }
 
 export function fullDate(value) {

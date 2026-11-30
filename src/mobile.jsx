@@ -12,8 +12,8 @@ import {
   belongs,
   categoryLabel,
   dayDistance,
-  dayLabel,
   periods,
+  shortDayLabel,
   withinPeriod,
 } from "./domain.js";
 import {
@@ -120,7 +120,7 @@ function AuctionDays({ vehicles }) {
                 <strong>{label}</strong>
                 <small>
                   {index === 7 ? "A partir de " : ""}
-                  {dayLabel(index)}
+                  {shortDayLabel(index, index < 7)}
                 </small>
               </span>
               <span className="day-count">
@@ -254,7 +254,7 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
         <SectionHeading
           icon={CarFront}
           title={`${group.brand} ${group.model}`}
-          text={`${categoryLabel(group)} · ${vehicles.length} encontrados`}
+          text={`${categoryLabel(group)} · ${vehicles.length} ${vehicles.length === 1 ? "carro encontrado" : "carros encontrados"}`}
         />
         <FilterList key={group.id} vehicles={vehicles} {...props} />
       </>
@@ -323,7 +323,7 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
           title={title}
           text={
             route === "day" && periods[Number(item)]
-              ? dayLabel(Number(item))
+              ? shortDayLabel(Number(item))
               : ""
           }
         />
