@@ -1,6 +1,6 @@
 # Checkpoint 4.0.3 · Fundação funcional
 
-**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `a86d9b9`.**
+**30/11/2026 · America/Sao_Paulo · branch `main` · commit anterior `7fc59af`.**
 
 1. **Concluído.** Fundação, interface desktop, quatro abas mobile, ficha de veículo, categorias por ano, agenda, favoritos, pendências, descarte, páginas iniciais de histórico e automações e shell PWA. Demonstrativo segregado da build operacional.
 2. **Parcial.** Worker/D1, autenticação Google, administração de usuários, Copart via Apify, ciclo e limite financeiro, reserva, importação e alertas financeiros. Homologação com credenciais e recursos do titular pendente.
@@ -10,7 +10,7 @@
 6. **Testes.** Treze testes locais aprovados. Vite e Wrangler dry-run funcionaram. Execuções externas simuladas.
 7. **Integrações validadas.** Evidências históricas registradas em INTEGRATIONS.md. Contratos Copart e diagnóstico Superbid exercitados com respostas simuladas.
 8. **Integrações pendentes.** Copart real autorizada; Freitas, Palácio e Superbid no Worker; Sodré somente descoberta; Loop desativada; Telegram real.
-9. **Banco.** Migração `migrations/0001_core.sql` disponível e exercitada em SQLite local. Nenhum banco D1 remoto foi criado.
+9. **Banco.** Migração `migrations/0001_core.sql` disponível e exercitada em SQLite local. O proxy local D1 não completou o teste em workerd. Nenhum banco D1 remoto foi criado.
 10. **Deploy.** Empacotado localmente com dry-run. Worker, D1 e Crons não publicados.
 11. **Configuração.** `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, binding `DB`, parâmetros `COPART_AUTHORIZED`, `APIFY_*`, `HTTP_AUTHORIZED_SOURCES` e `TELEGRAM_*`. Lista e exemplos em `.dev.vars.example`.
 12. **Próxima tarefa.** Restabelecer preview para homologação desktop/mobile. Preparar ambiente de teste do titular, depois validar login, isolamento e a primeira execução Copart dentro da franquia real.
