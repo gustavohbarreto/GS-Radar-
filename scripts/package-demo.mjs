@@ -42,7 +42,8 @@ try {
     );
   }
   // Alguns visualizadores injetam uma tag base. As rotas por hash pertencem ao documento atual.
-  const run = `document.querySelector('base')?.remove();\n${code.replace(/<\/script/gi, "<\\/script")}`;
+  const safeScript = code.replace(/<(?=\/?script\b)/gi, "\\x3c");
+  const run = `document.querySelector('base')?.remove();\n${safeScript}`;
   const packed = html
     .replace(/^\s*<link[^>]+href="\.\/(?:manifest\.webmanifest|assets\/radar[^"/]+)"[^>]*>/gm, "")
     .replace(script[0], '<meta name="robots" content="noindex">')
