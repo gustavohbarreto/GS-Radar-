@@ -1,5 +1,7 @@
 # Integrações
 
+O estado atual de cada fonte e o novo contrato de coleta estão na [matriz Round 02](docs/FONTES-ROUND-02.md). A tabela abaixo registra o estado do primeiro checkpoint.
+
 Os relatórios, scripts e resumos de evidências das etapas 01 a 01.3 estão no [arquivo das provas técnicas](docs/provas-etapa-01/README.md).
 
 | Fonte | Evidência | Estado inicial |

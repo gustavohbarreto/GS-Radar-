@@ -1,10 +1,7 @@
 const thresholds = [
   [80, "Apify: limite preventivo de 80%. Novas execuções ficam suspensas."],
   [70, "Apify: consumo chegou a 70%. A franquia fica reservada à Copart."],
-  [
-    50,
-    "Apify: consumo chegou a 50%. A frequência de descoberta passou a 48 horas.",
-  ],
+  [50, "Apify: consumo chegou a 50%. Confira a projeção da descoberta diária."],
 ];
 
 export async function recordBudgetAlert(db, used, amount, cap, cycle, stamp) {

@@ -6,6 +6,16 @@ export const sources = {
   palacio: "Palácio dos Leilões",
   sodre: "Sodré Santoro",
   loop: "Loop Leilões",
+  vip: "VIP Leilões",
+  sumare: "Sumaré Leilões / Detran-SP",
+  leilo: "Grupo Leilo",
+  pestana: "Pestana Leilões",
+  guariglia: "Guariglia Leilões",
+  milan: "Milan Leilões",
+  pacto: "Pacto Leilões",
+  sato: "Sato Leilões",
+  win: "Win Leilões",
+  leiloespb: "Leilões PB",
 };
 export const periods = [
   "Hoje",
@@ -122,6 +132,9 @@ export function belongs(vehicle, category) {
       ? Number(saoPauloDay().slice(0, 4)) + 1
       : Infinity);
   return (
+    category.enabled !== 0 &&
+    category.enabled !== false &&
+    (!category.sources?.length || category.sources.includes(vehicle.source)) &&
     normalized(vehicle.brand) === normalized(category.brand) &&
     normalized(vehicle.model) === normalized(category.model) &&
     Number.isInteger(vehicle.yearModel) &&
@@ -147,5 +160,49 @@ export function withinPeriod(vehicle, period, reference = new Date()) {
   const days = dayDistance(vehicle.auctionAt, reference);
   return (
     days !== null && (period === "7" ? days >= 7 : days === Number(period))
+  );
+}
+
+export function auctionEvents(
+  vehicles,
+  favorites = [],
+  reference = new Date(),
+) {
+  const found = new Map(),
+    saved = new Set(favorites);
+  for (const lot of vehicles) {
+    if (
+      !active(lot, reference) ||
+      dayDistance(lot.auctionAt, reference) !== 0 ||
+      !lot.eventId
+    )
+      continue;
+    const key = `${lot.source}:${lot.eventId}`;
+    const start =
+      lot.auctionStart ??
+      (lot.auctionEnd === lot.auctionAt ? null : lot.auctionAt);
+    const event = found.get(key) || {
+      id: key,
+      source: lot.source,
+      at: lot.auctionAt,
+      start,
+      city: lot.city,
+      state: lot.state,
+      vehicles: [],
+      favorites: 0,
+    };
+    if (event.start !== start) event.start = null;
+    if (event.city !== lot.city || event.state !== lot.state) {
+      event.city = null;
+      event.state = null;
+    }
+    event.vehicles.push(lot);
+    event.favorites += Number(saved.has(lot.id));
+    found.set(key, event);
+  }
+  return [...found.values()].sort(
+    (a, b) =>
+      (Date.parse(a.start) || Infinity) - (Date.parse(b.start) || Infinity) ||
+      a.id.localeCompare(b.id),
   );
 }

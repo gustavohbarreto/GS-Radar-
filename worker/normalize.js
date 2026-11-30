@@ -36,10 +36,12 @@ export function httpsUrl(value) {
     return null;
   }
 }
-function copartUrl(value) {
+function lotUrl(value, source) {
   const safe = httpsUrl(value);
-  return safe &&
-    ["copart.com.br", "www.copart.com.br"].includes(new URL(safe).hostname)
+  const host = { copart: "copart.com.br", sodre: "sodresantoro.com.br" }[
+    source
+  ];
+  return safe && [host, `www.${host}`].includes(new URL(safe).hostname)
     ? safe
     : null;
 }
@@ -48,8 +50,13 @@ export function classify(record, groups) {
   if (
     record.damageSeverity === "large" ||
     record.documentType === "scrap" ||
-    /\bgrande monta\b|\bsucata\b/.test(normalized(record.damage)) ||
-    /\bsucata\b|\birrecuperavel\b/.test(normalized(record.document))
+    /\bgrande monta\b|\bsucata\b|\birrecuperavel\b|\bpara desmontagem\b|\bsem direito a document/.test(
+      normalized(
+        [record.damage, record.document, record.condition]
+          .filter(Boolean)
+          .join(" "),
+      ),
+    )
   ) {
     return { status: "excluded", pendingReason: null };
   }
@@ -80,14 +87,19 @@ export function classify(record, groups) {
   };
 }
 
-export function normalizeCopart(raw, groups, observedAt) {
-  if (raw?.source !== "copart") return null;
+export function normalizeAuction(raw, groups, observedAt, scope) {
+  if (!raw || !scope.includes(raw.source)) return null;
   const externalId = text(String(raw.lotId ?? ""), 60);
+  const { source } = raw;
   if (
     !externalId ||
-    !/^\d+$/.test(externalId) ||
-    normalized(raw.brand) !== "honda" ||
-    normalized(raw.model) !== "fit"
+    !/^[a-z0-9_-]+$/i.test(externalId) ||
+    !groups.some(
+      (g) =>
+        normalized(g.brand) === normalized(raw.brand) &&
+        normalized(g.model) === normalized(raw.model) &&
+        (!g.sources?.length || g.sources.includes(source)),
+    )
   )
     return null;
   const brand = text(raw.brand),
@@ -97,9 +109,9 @@ export function normalizeCopart(raw, groups, observedAt) {
     ? raw.imageUrls.slice(0, 30).map(httpsUrl).filter(Boolean)
     : [];
   const record = {
-    id: `copart:${externalId}`,
+    id: `${source}:${externalId}`,
     externalId,
-    source: "copart",
+    source,
     title:
       text(raw.title) ||
       [brand, model, text(raw.version)].filter(Boolean).join(" "),
@@ -110,7 +122,8 @@ export function normalizeCopart(raw, groups, observedAt) {
     yearModel: year(raw.yearModel),
     city: text(raw.city),
     state: text(raw.state),
-    url: copartUrl(raw.url),
+    url: lotUrl(raw.url, source),
+    auctionStart: timestamp(raw.auctionStart),
     auctionAt: timestamp(raw.auctionStart) ?? timestamp(raw.auctionEnd),
     auctionEnd: timestamp(raw.auctionEnd),
     observedAt: timestamp(raw.scrapedAt) ?? observedAt,
@@ -133,7 +146,7 @@ export function normalizeCopart(raw, groups, observedAt) {
     lotPosition: text(raw.lotPosition) ?? text(raw.yardRow),
     description:
       typeof raw.lotDescription === "string" && raw.lotDescription.trim()
-        ? raw.lotDescription
+        ? raw.lotDescription.slice(0, 20000)
         : null,
     mileageKm: integer(raw.mileageKm),
     fuel: text(raw.fuel),
@@ -150,3 +163,6 @@ export function normalizeCopart(raw, groups, observedAt) {
   };
   return { ...record, ...classify(record, groups) };
 }
+
+export const normalizeCopart = (raw, groups, observedAt) =>
+  normalizeAuction(raw, groups, observedAt, ["copart"]);

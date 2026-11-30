@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   active,
+  auctionEvents,
   belongs,
   dayDistance,
   saoPauloDay,
@@ -122,7 +123,7 @@ test("venda futura e monta pendente ficam fora das oportunidades", () => {
   );
 });
 
-test("orçamento usa teto por execução, intervalo de 48 h e prioridade para Copart", () => {
+test("orçamento usa teto por execução, intervalo de 24 h e prioridade para Copart", () => {
   const now = Date.parse("2026-11-30T10:00:00Z"),
     base = { amount: 5_000_000, maxItems: 5, now };
   assert.equal(evaluateBudget({ ...base, used: 1_000_000 }).cap, 15_200);
@@ -132,7 +133,7 @@ test("orçamento usa teto por execução, intervalo de 48 h e prioridade para Co
       used: 2_500_000,
       lastRun: "2026-11-29T10:00:00Z",
     }).intervalHours,
-    48,
+    24,
   );
   assert.equal(
     evaluateBudget({
@@ -140,7 +141,7 @@ test("orçamento usa teto por execução, intervalo de 48 h e prioridade para Co
       used: 2_500_000,
       lastRun: "2026-11-29T10:00:00Z",
     }).allowed,
-    false,
+    true,
   );
   assert.equal(
     evaluateBudget({ ...base, used: 3_500_000, source: "sodre" }).allowed,
@@ -149,4 +150,48 @@ test("orçamento usa teto por execução, intervalo de 48 h e prioridade para Co
   assert.equal(evaluateBudget({ ...base, used: 3_990_000 }).allowed, false);
   assert.equal(evaluateBudget({ ...base, used: 4_000_000 }).allowed, false);
   assert.equal(evaluateBudget({ ...base, used: null }).allowed, false);
+});
+
+test("eventos usam identidade oficial por fonte e contagens da seleção ativa", () => {
+  const reference = "2026-11-30T10:00:00-03:00";
+  const base = {
+    status: "eligible",
+    auctionAt: "2026-11-30T11:00:00-03:00",
+    source: "copart",
+    eventId: "a",
+    city: "São Paulo",
+  };
+  const lots = [
+    { ...base, id: "1" },
+    { ...base, id: "2" },
+    { ...base, id: "3", eventId: "b", city: "Betim" },
+    { ...base, id: "4", source: "freitas" },
+    { ...base, id: "5", discarded: true },
+    { ...base, id: "6", eventId: null },
+  ];
+  const events = auctionEvents(lots, ["1", "3", "5"], reference);
+  assert.deepEqual(
+    events.map((event) => [event.id, event.vehicles.length, event.favorites]),
+    [
+      ["copart:a", 2, 1],
+      ["copart:b", 1, 1],
+      ["freitas:a", 1, 0],
+    ],
+  );
+});
+
+test("saldo diário usa os dias restantes, sem teto fixo de 50 registros", () => {
+  const result = evaluateBudget({
+    amount: 5_000_000,
+    used: 0,
+    remainingDays: 10,
+    now: Date.now(),
+  });
+  assert.equal(result.resultLimit, 133);
+  assert.ok(result.cap <= 400_000);
+  assert.equal(
+    evaluateBudget({ amount: 5_000_000, used: 4_000_000, now: Date.now() })
+      .allowed,
+    false,
+  );
 });

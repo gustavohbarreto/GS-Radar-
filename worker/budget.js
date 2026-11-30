@@ -1,6 +1,8 @@
 export const ratio = (used, budget) => used / budget;
 export const itemMicros = 3000;
 export const startMicros = 200;
+export const approvedBudgetMicros = 5_000_000;
+export const collectionIntervalHours = 24;
 
 export function usdMicros(value) {
   return typeof value === "number" &&
@@ -18,13 +20,14 @@ export function evaluateBudget({
   lastRun,
   now,
   source = "copart",
+  remainingDays = 1,
 }) {
   if (
-    ![amount, used, maxItems].every(Number.isSafeInteger) ||
+    ![amount, used, remainingDays].every(Number.isSafeInteger) ||
     amount < 1 ||
     used < 0 ||
-    maxItems < 1 ||
-    maxItems > 20
+    remainingDays < 1 ||
+    (maxItems != null && (!Number.isSafeInteger(maxItems) || maxItems < 1))
   ) {
     return {
       allowed: false,
@@ -32,9 +35,11 @@ export function evaluateBudget({
     };
   }
   const usage = ratio(used, amount);
-  const intervalHours = usage >= 0.5 ? 48 : 24;
-  const cap = startMicros + itemMicros * maxItems;
-  if (usage >= 0.8 || cap > Math.floor(amount * 0.8) - used) {
+  const intervalHours = collectionIntervalHours;
+  const available = Math.floor(amount * 0.8) - used;
+  const requestedCap =
+    maxItems == null ? null : startMicros + itemMicros * maxItems;
+  if (usage >= 0.8 || (requestedCap ?? startMicros + itemMicros) > available) {
     return {
       allowed: false,
       reason: "Execução suspensa pela proteção de 80% da franquia.",
@@ -58,5 +63,14 @@ export function evaluateBudget({
       intervalHours,
     };
   }
-  return { allowed: true, cap, usage, intervalHours };
+  const resultLimit =
+    maxItems ??
+    Math.max(
+      1,
+      Math.floor(
+        (Math.floor(available / remainingDays) - startMicros) / itemMicros,
+      ),
+    );
+  const cap = startMicros + itemMicros * resultLimit;
+  return { allowed: true, cap, usage, intervalHours, resultLimit };
 }
