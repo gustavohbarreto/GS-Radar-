@@ -755,6 +755,39 @@ input[type="checkbox"] {
   color: var(--muted);
   font-size: 13px;
 }
+.vehicle-lot-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 11px;
+  margin-bottom: 7px;
+  border: 1px solid #463752;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #241a32, #1b1625);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.vehicle-lot-link svg {
+  color: var(--accent);
+}
+.vehicle-lot-link > :last-child {
+  margin-left: auto;
+}
+.vehicle-lot-link.unavailable,
+.vehicle-lot-link.unavailable svg {
+  color: #c4b8ce;
+}
+.vehicle-lot-link small {
+  font-size: 11px;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  a.vehicle-lot-link:hover {
+    border-color: var(--accent);
+  }
+}
 .gallery-main {
   position: relative;
   overflow: hidden;
@@ -1000,9 +1033,6 @@ input[type="checkbox"] {
   padding: 9px 2px;
   border-bottom: 1px solid #3d3248;
   font-size: 13px;
-}
-.original-link {
-  justify-self: start;
 }
 .detail-actions {
   display: flex;
@@ -1955,6 +1985,7 @@ td .favorite-button svg {
 .vehicle-detail-actions { display: flex; align-items: center; gap: 8px; }
 .vehicle-detail-actions .icon-button { width: 42px; height: 42px; }
 .vehicle-detail-actions .remove-vehicle { color: #ff5262; border-color: #e72b3f; background: #41131d; }
+:root:has(.exclude-dialog[open]) { overflow: hidden; }
 .exclude-dialog {
   width: min(calc(100% - 50px), 408px);
   padding: 17px 15px 14px;

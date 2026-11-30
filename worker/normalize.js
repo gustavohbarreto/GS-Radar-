@@ -1,4 +1,5 @@
 import { belongs, normalized } from "../src/domain.js";
+import { httpsUrl, lotUrl } from "../src/lot-url.js";
 
 const text = (value, max = 300) =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
@@ -25,27 +26,6 @@ function timestamp(value) {
     ? new Date(value).toISOString()
     : null;
 }
-export function httpsUrl(value) {
-  if (typeof value !== "string" || value.length > 2048) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password
-      ? url.href
-      : null;
-  } catch {
-    return null;
-  }
-}
-function lotUrl(value, source) {
-  const safe = httpsUrl(value);
-  const host = { copart: "copart.com.br", sodre: "sodresantoro.com.br" }[
-    source
-  ];
-  return safe && [host, `www.${host}`].includes(new URL(safe).hostname)
-    ? safe
-    : null;
-}
-
 export function classify(record, groups) {
   if (
     record.damageSeverity === "large" ||

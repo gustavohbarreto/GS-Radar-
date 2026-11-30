@@ -13,6 +13,7 @@ import {
   Gavel,
   House,
   ImageOff,
+  Link2,
   MapPin,
   Maximize,
   Search,
@@ -29,6 +30,7 @@ import {
   sources,
   withinPeriod,
 } from "./domain.js";
+import { lotUrl } from "./lot-url.js";
 
 export const nav = [
   ["home", "Início", House],
@@ -307,11 +309,23 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
   const [index, setIndex] = useState(0);
   const dialog = useRef(null);
   const exclusion = useRef(null);
+  const exclusionTrigger = useRef(null);
+  const cancelExclusion = useRef(null);
+  const backdropPress = useRef(false);
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
   const [exclusionError, setExclusionError] = useState("");
   const count = vehicle.images?.length ?? 0;
   const shown = Math.min(index, count - 1);
+  const originalUrl = lotUrl(vehicle.url, vehicle.source);
+
+  function onExclusionBackdrop(event) {
+    if (event.target !== event.currentTarget) return false;
+    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right ||
+      event.clientY < top || event.clientY > bottom;
+  }
+
   const fields = [
     [
       "Ano/modelo",
@@ -353,6 +367,25 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
   return (
     <div className="detail-layout">
       <div className="detail-media">
+        {originalUrl ? (
+          <a
+            className="vehicle-lot-link"
+            href={originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Link do veículo, abre em nova aba"
+          >
+            <Link2 aria-hidden="true" />
+            <span>Link do veículo</span>
+            <ExternalLink aria-hidden="true" />
+          </a>
+        ) : (
+          <div className="vehicle-lot-link unavailable">
+            <Link2 aria-hidden="true" />
+            <span>Link do veículo</span>
+            <small>Indisponível</small>
+          </div>
+        )}
         <div className={`gallery-main${count > 1 ? " has-gallery" : ""}`}>
           {count ? (
             <button
@@ -430,9 +463,13 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
                 className="icon-button remove-vehicle"
                 type="button"
                 aria-label="Excluir veículo"
-                onClick={() => {
+                ref={exclusionTrigger}
+                onClick={(event) => {
                   setExclusionError("");
+                  // Safari pode abrir o diálogo sem focar o botão tocado.
+                  event.currentTarget.focus({ preventScroll: true });
                   exclusion.current.showModal();
+                  cancelExclusion.current.focus({ preventScroll: true });
                 }}
               >
                 <Trash2 />
@@ -448,6 +485,22 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
             aria-describedby="exclude-warning"
             onCancel={(event) => {
               if (submitting.current) event.preventDefault();
+            }}
+            onClose={() => {
+              backdropPress.current = false;
+              exclusionTrigger.current?.focus({ preventScroll: true });
+            }}
+            onPointerDown={(event) => {
+              backdropPress.current = onExclusionBackdrop(event);
+            }}
+            onPointerCancel={() => {
+              backdropPress.current = false;
+            }}
+            onClick={(event) => {
+              const cancel =
+                backdropPress.current && onExclusionBackdrop(event);
+              backdropPress.current = false;
+              if (cancel && !submitting.current) event.currentTarget.close();
             }}
           >
             <span className="exclude-icon">
@@ -489,7 +542,7 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
             <button
               type="button"
               className="secondary"
-              autoFocus
+              ref={cancelExclusion}
               disabled={pending}
               onClick={() => exclusion.current.close()}
             >
@@ -599,16 +652,6 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
               ))}
             </dl>
           </section>
-        )}
-        {vehicle.url && (
-          <a
-            className="primary original-link"
-            href={vehicle.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink /> Ver anúncio original
-          </a>
         )}
       </div>
     </div>

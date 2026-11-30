@@ -11,6 +11,7 @@ import {
 } from "../src/domain.js";
 import { evaluateBudget } from "../worker/budget.js";
 import { normalizeCopart } from "../worker/normalize.js";
+import { lotUrl } from "../src/lot-url.js";
 
 const groups = [
   { brand: "Honda", model: "Fit", yearMin: 2004, yearMax: 2012 },
@@ -71,6 +72,28 @@ test("regressão da ficha preserva campos disponíveis sem inventar foto, FIPE o
   assert.equal(lot.result, undefined);
   assert.deepEqual(lot.images, []);
   assert.equal(active(lot, "2026-11-30T14:00:00Z"), true);
+});
+
+test("a ficha mantém o endereço individual armazenado e rejeita links impróprios", () => {
+  const url = "https://www.copart.com.br/lot/1192440?origem=busca";
+  assert.equal(normalizeCopart({ ...historical, url }, groups, observedAt).url, url);
+  assert.equal(lotUrl(url, "copart"), url);
+  const sodre = "https://www.sodresantoro.com.br/lote/1234/";
+  assert.equal(lotUrl(sodre, "sodre"), sodre);
+  for (const bad of [
+    null,
+    "javascript:alert(1)",
+    "/lot/1192440",
+    "http://www.copart.com.br/lot/1192440",
+    "https://www.copart.com.br/",
+    "https://www.copart.com.br/lotSearchResults/?query=Fit",
+    "https://www.copart.com.br:8443/lot/1192440",
+    "https://a:b@www.copart.com.br/lot/1192440",
+    "https://www.copart.com.br.example.test/lot/1192440",
+    sodre,
+  ]) {
+    assert.equal(lotUrl(bad, "copart"), null);
+  }
 });
 
 test("venda futura e monta pendente ficam fora das oportunidades", () => {
