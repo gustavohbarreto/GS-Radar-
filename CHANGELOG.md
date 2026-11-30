@@ -1,5 +1,11 @@
 # Histórico
 
+## Checkpoint 4.0.6 · Preview
+
+- Demonstração interativa separada do build operacional, com publicação do HTML autocontido em `preview-demo`.
+- Filtros da categoria mobile, formato da agenda, ampliação da galeria e favoritos de demonstração refinados e testados em navegador.
+- Auditoria em leitura da JS Íntima Store e revisão visual documentadas.
+
 ## 0.1.0 · Fundação
 
 - Especificação, decisões, critérios de aceite e estratégia de recuperação.

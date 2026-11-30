@@ -1,0 +1,24 @@
+# Preview do GS Radar
+
+A demonstração de 30/11/2026 pode ser usada no navegador sem login. Os lotes, lances e fotografias da ficha demonstrativa são fictícios. Favoritos são armazenados no navegador. Ações que exigem Worker, credenciais ou leiloeiros ficam indisponíveis.
+
+- [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/8dba9d595852db2a218fffa40ebe53fdebf5b73c/gs-radar.html)
+- [Abrir com a largura mobile em janela ampla](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/8dba9d595852db2a218fffa40ebe53fdebf5b73c/gs-radar.html?modo=preview&tela=mobile)
+- [Arquivo HTML interativo no GitHub](https://github.com/gustavohbarreto/GS-Radar-/blob/8dba9d595852db2a218fffa40ebe53fdebf5b73c/gs-radar.html)
+
+O HTML foi compilado a partir de `7c0176f` em `main` e publicado no commit `8dba9d5` de `preview-demo`. HTMLPreview lê apenas o arquivo público desse commit. O deploy operacional continua separado. O GitHub Pages recusou a ativação pela integração atual com HTTP 403. O túnel temporário não abriu a conexão. O navegador Cloud abriu a compilação em duas abas e o arquivo publicado foi validado com os recursos retornados por HTTPS.
+
+Para reproduzir, rode `npm ci`, `npm run build:demo` e `npm run preview:demo`. Os favoritos e o descarte de demonstração podem ser exercitados sem backend. Rode `npm run build:demo:web` para gerar o HTML autocontido. Em uma atualização do link, aponte para o novo commit de `preview-demo` após confirmar que o HTML corresponde ao commit de código em `main`.
+
+## Revisão visual
+
+| Referência | Comparação em navegador |
+|---|---|
+| Mobile A e D | Banner, gravata, pose e três atalhos comparados. A foto é a derivação da original aprovada, com os enquadramentos preservados no banner. |
+| Mobile B | Quatro abas, grade em duas colunas, destaque de Hoje e agrupamento de favoritos conferidos. A agenda passou a mostrar `DD/MM · Dia da semana`. A demonstração exibe as duas categorias Honda Fit configuradas. |
+| Mobile C | Listagem foi comparada com a referência, filtros alinhados na mesma linha e ficha revisada com miniaturas, contador, ampliação, documentação e três abas. Somente a ficha fictícia testada usa as quatro imagens ilustrativas. |
+| Desktop 01 e 02 | Tokens, estados, navegação, indicadores, calendário e tabela de oportunidades conferidos. O painel ainda tem menos indicadores e alertas do que o mockup. |
+| Desktop 03 e 04 | Inventário, favoritos, comparação e ficha conferidos. O projeto mantém ações administrativas no desktop. A ficha precisa de validação com dados completos de fonte autorizada. |
+| Desktop 05 e 06 | Histórico, ranking e central de automações conferidos. Gráficos comerciais, resultados confirmados e alertas operacionais ainda têm cobertura parcial. |
+
+Chromium foi testado em 1.440 px no desktop e em 320, 390 e 430 px com toque emulado no mobile. A homologação final de fidelidade, Safari em iPhone físico e instalação PWA continuam pendentes. As referências e sua ordem de prioridade estão no [design system](../DESIGN_SYSTEM.md).

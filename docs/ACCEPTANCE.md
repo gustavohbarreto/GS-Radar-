@@ -5,7 +5,8 @@
 | Repositório, titularidade e checkpoints em `main` | Validado | Histórico do titular preservado, push confirmado com SHA remoto. |
 | Design system, instrumentos do desktop e quatro abas mobile | Implementado | Componentes React, foto aprovada adaptada e demonstração segregada. |
 | Compilação e shell PWA | Testado | Build Vite, manifesto, ícones e cache offline do shell. |
-| Comparação visual, iPhone e instalação PWA | Bloqueado por dependência externa | O relay do preview não abriu a porta 4173. Safari físico e instalação aguardam homologação. |
+| Navegação da demonstração e comparação visual inicial | Testado | Chromium em 1.440, 320, 390 e 430 px, com correspondência e lacunas por referência em [PREVIEW.md](PREVIEW.md). |
+| Safari em iPhone e instalação PWA | Bloqueado por dependência externa | A homologação física aguarda iPhone e o build operacional em ambiente autorizado. |
 | Worker e migração D1 inicial | Testado | SQL e rotas exercitados com SQLite local. Empacotamento Wrangler sem deploy. |
 | OAuth Google e autorização | Em desenvolvimento | State, nonce, PKCE e cookies testados localmente. Callback completo com conta real e D1 remoto pendentes. |
 | Favoritos por usuário e ações administrativas | Testado | Isolamento, operação idempotente, revogação, motivação de descarte e restauração em banco local. |

@@ -21,6 +21,8 @@ Retome a partir de [AGENTS.md](AGENTS.md), [PROJECT_SPEC.md](PROJECT_SPEC.md), [
 
 ## Demonstração local
 
+O [preview navegável no navegador](docs/PREVIEW.md) inclui links para desktop, mobile e o HTML interativo.
+
 Execute `npm run build:demo` e `npm run preview:demo` para testar uma compilação independente em `dist-demo`. Em uma janela ampla, `?tela=mobile` exibe a interface mobile. Os dados são fictícios e as ações externas ficam desativadas.
 
 `npm run build:demo:web` gera `dist-demo/gs-radar.html`, uma cópia interativa que abre diretamente no navegador. Os recursos estão embutidos no HTML e ela funciona sem instalar o projeto.
