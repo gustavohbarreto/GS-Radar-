@@ -1,0 +1,110 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ArrowRight, LoaderCircle } from "lucide-react";
+import "@fontsource-variable/inter";
+import "./styles.css";
+import { demoData } from "./demo.js";
+import { Mobile } from "./mobile.jsx";
+import { Desktop } from "./desktop.jsx";
+import { Brand, Notice } from "./ui.jsx";
+
+const demo = import.meta.env.DEV && !new URLSearchParams(location.search).has("api");
+const viewport = window.matchMedia("(max-width: 760px)");
+
+function readRoute() {
+  const [path, ...segments] = location.hash.replace(/^#/, "").split("/");
+  try { return [path || "home", decodeURIComponent(segments.join("/"))]; }
+  catch { return ["home", ""]; }
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if ([204,401].includes(response.status)) return null;
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "A solicitação falhou.");
+  return body;
+}
+const write = (value) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(value) });
+
+function Access({ busy, message }) {
+  return <main className="access-shell"><div className="access-card panel"><Brand />
+    <h1>Acompanhe seus veículos e leilões.</h1>
+    {busy ? <p role="status"><LoaderCircle className="loading" /> Carregando GS Radar…</p> :
+      <><p>Entre com a conta Google autorizada pelo administrador.</p><a href="/auth/google" className="primary">Entrar com Google <ArrowRight /></a></>}
+    <Notice message={message} />
+    <details><summary>Instalar no iPhone</summary><p>No Safari, toque em Compartilhar e selecione Adicionar à Tela de Início.</p></details>
+  </div></main>;
+}
+
+function App() {
+  const [mobile, setMobile] = useState(viewport.matches);
+  const [[route,item], setRoute] = useState(readRoute);
+  const [data, setData] = useState(() => demo ? demoData() : null);
+  const [busy, setBusy] = useState(!demo);
+  const [message, setMessage] = useState(new URLSearchParams(location.search).has("acesso") ? "A conta não pôde ser autorizada. Confira o e-mail com o administrador." : "");
+
+  async function reload() {
+    try { setData(await request("/api/data")); }
+    catch { setMessage("Não foi possível consultar os dados atualizados."); }
+    finally { setBusy(false); }
+  }
+  useEffect(() => {
+    const onRoute = () => { setRoute(readRoute()); window.scrollTo(0,0); };
+    const onViewport = () => setMobile(viewport.matches);
+    window.addEventListener("hashchange", onRoute);
+    viewport.addEventListener("change", onViewport);
+    if (!demo) reload();
+    return () => { window.removeEventListener("hashchange",onRoute); viewport.removeEventListener("change",onViewport); };
+  }, []);
+
+  useEffect(() => {
+    if (demo || !data || route !== "lot" || !item) return;
+    let current = true;
+    request(`/api/vehicles/${encodeURIComponent(item)}`).then((detail) => {
+      if (current && detail) setData((prev) => prev ? ({
+        ...prev, vehicles: prev.vehicles.map((vehicle) => vehicle.id === item ? { ...vehicle, ...detail } : vehicle),
+      }) : prev);
+    }).catch(() => { if (current) setMessage("O histórico de preços está indisponível."); });
+    return () => { current = false; };
+  },[route,item,Boolean(data)]);
+
+  async function action(path, payload) {
+    if (demo) { setMessage("Esta ação está disponível no ambiente autenticado."); return; }
+    try {
+      const result = await request(path, write(payload));
+      if (!result) { setData(null); return; }
+      setMessage(result.message || "Alteração salva.");
+      await reload();
+    } catch (error) { setMessage(error.message); }
+  }
+  async function onFavorite(id) {
+    const favorite = !data.favoriteIds.includes(id);
+    if (demo) {
+      const ids = favorite ? [id,...data.favoriteIds] : data.favoriteIds.filter((value)=>value!==id);
+      localStorage.setItem("gs-radar-demo-favorites",JSON.stringify(ids));
+      setData((prev)=>({...prev,favoriteIds:ids})); return;
+    }
+    await action("/api/favorites", { id, favorite });
+  }
+  function onDiscard(vehicle) {
+    if (demo) {
+      setData((prev)=>({...prev,vehicles:prev.vehicles.map((v)=>v.id===vehicle.id ? {...v,discarded:!v.discarded} : v)}));
+      return;
+    }
+    const reason = vehicle.discarded ? "" : window.prompt("Motivo do descarte", "");
+    if (reason === null) return;
+    action("/api/admin/discard", { id:vehicle.id, discarded:!vehicle.discarded, reason });
+  }
+
+  if (!data) return <Access busy={busy} message={message} />;
+  const simple = mobile || data.session.role !== "admin";
+  return <><a className="skip-link" href="#conteudo" onClick={(event) => {
+    event.preventDefault(); document.getElementById("conteudo")?.focus();
+  }}>Ir para o conteúdo</a>
+    {simple ? <Mobile route={route} item={item} data={data} onFavorite={onFavorite} /> :
+      <Desktop route={route} item={item} data={data} onFavorite={onFavorite} onDiscard={onDiscard} action={action} onLogout={() => action("/api/logout", {})} />}
+    {!!message && <div className="toast"><Notice message={message} /><button type="button" onClick={() => setMessage("")} aria-label="Fechar aviso">×</button></div>}</>;
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

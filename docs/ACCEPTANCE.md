@@ -2,9 +2,9 @@
 
 | Requisito | Estado |
 |---|---|
-| Fundação documentada no GitHub | Em desenvolvimento |
-| Desktop e quatro abas mobile | Não iniciado |
-| Comparação visual e instalação iPhone | Não iniciado |
+| Fundação documentada no GitHub | Validado |
+| Desktop e quatro abas mobile | Implementado com demonstração |
+| Comparação visual e instalação iPhone | Bloqueado pelo preview e homologação |
 | Google OIDC e permissões em D1 | Não iniciado |
 | Categorias, calendário, favoritos e ficha | Não iniciado |
 | Copart operacional com autorização e custo verificados | Bloqueado por dependência externa |

@@ -1,0 +1,136 @@
+import React, { useEffect, useState } from "react";
+import { ArrowDownUp, ArrowLeft, Bell, CalendarDays, CarFront, ChevronRight, CircleAlert, ExternalLink, Gift, Gavel, House, ImageOff, MapPin, Search, Star } from "lucide-react";
+import { categoryLabel, dayDistance, formatMoney, fullDate, hour, periods, sources, withinPeriod } from "./domain.js";
+
+export const nav = [
+  ["home", "Início", House], ["cars", "Carros", CarFront], ["auctions", "Leilões", Gavel], ["favorites", "Favoritos", Star],
+];
+
+export function Brand() {
+  return <a href="#home" className="brand" aria-label="GS Radar, início"><img src="/assets/radar.svg" alt="" /><span>GS Radar</span></a>;
+}
+export function Header({ route, hasNews }) {
+  const back = ["group", "lot", "day", "favorite-group", "today", "news", "notifications"].includes(route);
+  const backTo = { group: "cars", lot: "cars", day: "auctions", "favorite-group": "favorites" }[route] || "home";
+  return <header className="mobile-header">
+    {back && <a className="icon-button back" href={`#${backTo}`} aria-label="Voltar"><ArrowLeft /></a>}
+    <Brand />
+    <a className="icon-button notification" href="#notifications" aria-label={hasNews ? "Notificações, há novidades" : "Notificações"}><Bell />{hasNews && <i />}</a>
+  </header>;
+}
+export function BottomNav({ tab }) {
+  return <nav className="bottom-nav" aria-label="Navegação principal">{nav.map(([id, label, Icon]) =>
+    <a href={`#${id}`} key={id} aria-current={tab === id ? "page" : undefined}><Icon /><span>{label}</span></a>)}</nav>;
+}
+export function SectionHeading({ icon: Icon, title, text }) {
+  return <div className="section-heading"><Icon aria-hidden="true" /><div><h1>{title}</h1>{text && <p>{text}</p>}</div></div>;
+}
+export function Empty({ title = "Nenhum veículo encontrado", description }) {
+  return <div className="empty-state"><Search aria-hidden="true" /><strong>{title}</strong>{description && <p>{description}</p>}</div>;
+}
+export function Notice({ message }) {
+  return message ? <p className="notice" role="status"><CircleAlert />{message}</p> : null;
+}
+export function Favorite({ selected, onToggle, title }) {
+  return <button className={`icon-button favorite-button ${selected ? "is-favorite" : ""}`}
+    onClick={onToggle} aria-pressed={selected} aria-label={`${selected ? "Remover favorito" : "Favoritar"}: ${title}`}><Star /></button>;
+}
+export function VehicleImage({ vehicle, className = "", index = 0 }) {
+  const [failed, setFailed] = useState(false);
+  const image = vehicle.images?.[index];
+  useEffect(() => setFailed(false), [image]);
+  return image && !failed
+    ? <img className={className} src={image} alt={vehicle.title} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+    : <div className={`unavailable-image ${className}`} role="img" aria-label="Fotografia indisponível"><ImageOff /></div>;
+}
+export function VehicleCard({ vehicle, selected, onFavorite, relative = true }) {
+  const days = dayDistance(vehicle.auctionAt);
+  return <article className="vehicle-card">
+    <a href={`#lot/${encodeURIComponent(vehicle.id)}`} className="vehicle-card-main">
+      <div className="vehicle-card-image"><VehicleImage vehicle={vehicle} />{relative && days !== null && days >= 0 && <span className="date-tag">{periods[Math.min(days, 7)]}</span>}</div>
+      <div className="vehicle-card-copy"><strong>{vehicle.title}</strong><small>{vehicle.yearManufacture && vehicle.yearModel ? `${vehicle.yearManufacture}/${vehicle.yearModel}` : vehicle.yearModel || "Ano indisponível"}</small>
+        <b>{formatMoney(vehicle.priceCents)}</b><span className="place"><MapPin />{[vehicle.city, vehicle.state].filter(Boolean).join(" – ") || "Local indisponível"}</span>
+      </div>
+    </a>
+    <span className="source-tag">{sources[vehicle.source]}</span>
+    <Favorite selected={selected} onToggle={() => onFavorite(vehicle.id)} title={vehicle.title} />
+  </article>;
+}
+export function VehicleList({ vehicles, favoriteIds, onFavorite, reason }) {
+  return vehicles.length ? <div className="vehicle-list">{vehicles.map((vehicle) => <VehicleCard key={vehicle.id}
+    vehicle={vehicle} selected={favoriteIds.includes(vehicle.id)} onFavorite={onFavorite} />)}</div>
+    : <Empty description={reason} />;
+}
+export function FilterList({ vehicles, favoriteIds, onFavorite }) {
+  const [period, setPeriod] = useState("all");
+  const [sort, setSort] = useState("date");
+  const filtered = vehicles.filter((vehicle) => withinPeriod(vehicle, period)).sort((a, b) =>
+    sort === "price" ? (a.priceCents ?? Infinity) - (b.priceCents ?? Infinity) :
+      String(a.auctionAt || "z").localeCompare(String(b.auctionAt || "z")));
+  return <><div className="filter-row"><label>Filtrar <select aria-label="Filtrar por data" value={period} onChange={(event) => setPeriod(event.target.value)}>
+    <option value="all">Todos os dias</option>{periods.map((label, index) => <option key={label} value={index}>{label}</option>)}
+  </select></label><label><ArrowDownUp /> Ordenar <select aria-label="Ordenar veículos" value={sort} onChange={(event) => setSort(event.target.value)}>
+    <option value="date">Data</option><option value="price">Menor lance</option>
+  </select></label></div><VehicleList vehicles={filtered} favoriteIds={favoriteIds} onFavorite={onFavorite} /></>;
+}
+export function CategoryCard({ group }) {
+  return <a className="category-card" href={`#group/${encodeURIComponent(group.id)}`}>
+    {group.image ? <img src={group.image} alt="" /> : <div className="category-icon"><CarFront /></div>}
+    <strong>{group.brand} {group.model}</strong><span>{categoryLabel(group)}</span><b>Ver carros <ChevronRight /></b>
+  </a>;
+}
+export const shortcuts = [
+  ["cars", "Carros", CarFront], ["auctions", "Leilões", Gavel], ["favorites", "Favoritos", Star],
+];
+export const indicators = [
+  ["today", "Carros disponíveis hoje", CarFront], ["day/0", "Leilões de hoje", Gavel],
+  ["favorites", "Favoritos", Star], ["news", "Novidades", Bell],
+];
+
+export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
+  const [tab, setTab] = useState("info");
+  const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const count = vehicle.images?.length ?? 0;
+  const fields = [
+    ["Ano/modelo", vehicle.yearModel], ["Versão", vehicle.version], ["Motor", vehicle.engine], ["Câmbio", vehicle.transmission],
+    ["Combustível", vehicle.fuel], ["Cor", vehicle.color], ["Quilometragem", vehicle.mileageKm == null ? null : `${vehicle.mileageKm.toLocaleString("pt-BR")} km`],
+    ["Documentação", vehicle.document], ["Monta", vehicle.damage], ["Origem", vehicle.origin], ["Comitente", vehicle.seller],
+    ["Chassi", vehicle.chassis], ["Funcionamento", vehicle.drivability], ["Chave", vehicle.keys],
+    ["FIPE da fonte", vehicle.sourceFipeCents == null ? null : formatMoney(vehicle.sourceFipeCents)],
+    ["FIPE externa", vehicle.externalFipeCents == null ? null : formatMoney(vehicle.externalFipeCents)],
+  ];
+  return <div className="detail-layout">
+    <div className="detail-media"><div className="gallery-main">
+      {count ? <button className="gallery-open" onClick={() => setExpanded(true)} aria-label="Ampliar fotografia"><VehicleImage vehicle={vehicle} index={index} /></button> : <VehicleImage vehicle={vehicle} />}
+      {!!count && <span>{index + 1} / {count}</span>}
+    </div>
+    {count > 1 && <div className="thumbs">{vehicle.images.map((url, i) => <button key={url} aria-label={`Foto ${i + 1}`}
+      aria-pressed={index === i} onClick={() => setIndex(i)}><VehicleImage vehicle={vehicle} index={i} /></button>)}</div>}
+    {expanded && <dialog className="image-dialog" open aria-label="Fotografia ampliada" onClick={() => setExpanded(false)}>
+      <button type="button" className="secondary" onClick={() => setExpanded(false)} autoFocus>Fechar foto</button><VehicleImage vehicle={vehicle} index={index} />
+    </dialog>}</div>
+    <div className="detail-body"><div className="detail-title"><div><h1>{vehicle.title}</h1><p>{vehicle.yearManufacture || "—"} / {vehicle.yearModel || "—"}</p></div>
+    <Favorite selected={favoriteIds.includes(vehicle.id)} onToggle={() => onFavorite(vehicle.id)} title={vehicle.title} /></div>
+    <div className="detail-stats"><div><small>Último lance observado</small><strong>{formatMoney(vehicle.priceCents)}</strong>
+      <small>{vehicle.observedAt ? fullDate(vehicle.observedAt) : "Horário indisponível"}</small></div>
+      <div><small><CalendarDays /> Leilão</small><b>{fullDate(vehicle.auctionAt)}</b></div></div>
+    <div className="detail-source"><b><Gavel /> {sources[vehicle.source]}</b><span><MapPin /> {[vehicle.city, vehicle.state].filter(Boolean).join(" – ") || "Local indisponível"}</span>
+      <span>{vehicle.damage || "Monta não informada"}</span></div>
+    <div className="detail-tabs" role="group" aria-label="Seções da ficha">
+      {[["info","Informações"],["prices","Histórico de preços"],["event","Evento"]].map(([key, label]) =>
+        <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}
+    </div>
+    {tab === "info" && <><section className="panel details-panel"><h2>Especificações</h2>
+      <dl>{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "Não informado"}</dd></div>)}</dl></section>
+      <section className="panel details-panel"><h2>Descrição original do anúncio</h2><p className="original-description">{vehicle.description || "Descrição não fornecida pela fonte."}</p></section></>}
+    {tab === "prices" && <section className="panel details-panel"><h2>Histórico de preços</h2>{vehicle.priceHistory?.length ?
+      <ul className="plain-list">{vehicle.priceHistory.map((price) => <li key={price.observedAt}><span>{fullDate(price.observedAt)}</span><b>{formatMoney(price.cents)}</b></li>)}</ul>
+      : <p>Sem observações de preço.</p>}</section>}
+    {tab === "event" && <section className="panel details-panel"><h2>Evento do leilão</h2><dl>
+      {[["Identificador", vehicle.eventId], ["Lote/vaga", vehicle.lotPosition], ["Data e hora", fullDate(vehicle.auctionAt)], ["Hora local", hour(vehicle.auctionAt)]]
+        .map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "Não informado"}</dd></div>)}</dl></section>}
+    {vehicle.url && <a className="primary original-link" href={vehicle.url} target="_blank" rel="noopener noreferrer"><ExternalLink /> Ver anúncio original</a>}
+    </div>
+  </div>;
+}

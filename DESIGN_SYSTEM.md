@@ -13,3 +13,7 @@ Inter variável. Fundo #141319, superfícies #22212A, ação #713CBB, acento #A7
 | Desktop boards 01–06 | Tokens, dashboard/calendário, inventário/favoritos, ficha, histórico/analytics e automações. |
 
 Os mockups são material de comparação. A implementação usa componentes reais, sem moldura de aparelho, status fictício ou imagens inteiras de tela como fundo.
+
+## Assets da aplicação
+
+O cachorro do banner foi recortado e retocado a partir do HEIC fornecido, preservando a pose, a pelagem e a gravata. O arquivo web otimizado não contém metadados. As duas imagens Honda Fit são ilustrações identificadas das categorias e da demonstração. Fotografia operacional de um lote só vem de sua fonte. O radar foi reconstruído como vetor para interface e ícones PWA.
