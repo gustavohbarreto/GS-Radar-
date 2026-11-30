@@ -32,10 +32,10 @@ const groups = [
 
 const samples = [
   [2008, "LX", "copart", "São Paulo", 0, 11, 9500],
-  [2012, "EX", "freitas", "Guarulhos", 0, 15, 14200],
+  [2012, "EX", "freitas", "São Paulo", 0, 10, 14200],
   [2007, "LX", "superbid", "Campinas", 1, 11, 8900],
   [2010, "EX", "copart", "Osasco", 1, 14, 16800],
-  [2014, "EX", "copart", "Itaquaquecetuba", 0, 11, 23500],
+  [2014, "EX", "copart", "Itaquaquecetuba", 0, 9, 23500],
   [2018, "EXL", "palacio", "Juatuba", 3, 10, 32900, "MG"],
   [2015, "LX", "freitas", "São Paulo", 2, 13, 21400],
   [2017, "LX", "copart", "Goiânia", 7, 11, 27800, "GO"],
@@ -44,6 +44,8 @@ const samples = [
   [2006, "LXL", "palacio", "Juatuba", 4, 10, 8200, "MG"],
   [2016, "LX", "freitas", "São Paulo", 5, 13, 24300],
   [2019, "EX", "copart", "Osasco", 6, 14, 34800],
+  [2011, "LX", "copart", "Goiânia", 0, 10, 13200, "GO"],
+  [2012, "EX", "sodre", "Guarulhos", 0, 11, 15900],
 ];
 const vehicles = samples.map(
   ([year, version, source, city, days, time, price, state = "SP"], i) => ({
@@ -59,7 +61,7 @@ const vehicles = samples.map(
     city,
     state,
     auctionAt: schedule(days, time),
-    eventId: `demo-${source}-${days}-${time}`,
+    eventId: `demo-${source}-${days}-${time}-${city}`,
     priceCents: price * 100,
     observedAt: new Date().toISOString(),
     damage: ["Pequena monta", "Média monta", "Pequena monta"][i % 3],
@@ -110,24 +112,33 @@ vehicles.push({
 
 const integrations = Object.keys(sources).map((source) => ({
   source,
-  status: {
-    copart: "Aguardando autorização",
-    freitas: "Validada localmente",
-    superbid: "Parcialmente validada",
-    palacio: "Parcialmente validada",
-    sodre: "Pausada",
-    loop: "Sem autorização",
-  }[source],
+  status:
+    {
+      copart: "Aguardando autorização",
+      freitas: "Validada localmente",
+      superbid: "Parcialmente validada",
+      palacio: "Parcialmente validada",
+      sodre: "Pausada",
+      loop: "Sem autorização",
+    }[source] || "Em avaliação",
 }));
 
 export function demoData() {
+  let excluded;
+  try {
+    excluded = JSON.parse(localStorage.getItem("gs-radar-demo-exclusions"));
+  } catch {
+    /* Primeiro acesso. */
+  }
   return {
     groups,
-    vehicles,
+    vehicles: Array.isArray(excluded)
+      ? vehicles.map((v) => ({ ...v, discarded: excluded.includes(v.id) }))
+      : vehicles,
     integrations,
     runs: [],
     favoriteIds: readDemoFavorites(),
-    session: { name: "Visitante", role: "admin", demo: true },
+    session: { name: "Visitante", role: "admin", demo: true, canExclude: true },
   };
 }
 

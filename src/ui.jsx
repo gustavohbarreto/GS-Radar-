@@ -17,6 +17,7 @@ import {
   Maximize,
   Search,
   Star,
+  Trash2,
 } from "lucide-react";
 import {
   categoryLabel,
@@ -53,12 +54,15 @@ export function Header({ route, hasNews }) {
     "today",
     "news",
     "notifications",
+    "all-vehicles",
+    "event",
   ].includes(route);
   const backTo =
     {
       group: "cars",
       lot: "cars",
       day: "auctions",
+      event: "today-auctions",
       "favorite-group": "favorites",
     }[route] || "home";
   return (
@@ -278,9 +282,7 @@ export function CategoryCard({ group }) {
           <CarFront />
         </div>
       )}
-      <strong>
-        {group.brand} {group.model}
-      </strong>
+      <strong>{group.displayName || `${group.brand} ${group.model}`}</strong>
       <span>{categoryLabel(group)}</span>
       <b>
         Ver carros <ChevronRight />
@@ -295,15 +297,19 @@ export const shortcuts = [
 ];
 export const indicators = [
   ["today", "Carros disponíveis hoje", CarFront],
-  ["day/0", "Leilões de hoje", Gavel],
+  ["today-auctions", "Leilões de hoje", Gavel],
   ["favorites", "Favoritos", Star],
   ["news", "Novidades", Bell],
 ];
 
-export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
+export function VehicleDetail({ vehicle, favoriteIds, onFavorite, onExclude }) {
   const [tab, setTab] = useState("info");
   const [index, setIndex] = useState(0);
   const dialog = useRef(null);
+  const exclusion = useRef(null);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [exclusionError, setExclusionError] = useState("");
   const count = vehicle.images?.length ?? 0;
   const shown = Math.min(index, count - 1);
   const fields = [
@@ -400,7 +406,9 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
           </dialog>
         )}
         {vehicle.illustrative && count > 0 && (
-          <p className="gallery-caption">Imagens ilustrativas da demonstração</p>
+          <p className="gallery-caption">
+            Imagens ilustrativas da demonstração
+          </p>
         )}
       </div>
       <div className="detail-body">
@@ -411,12 +419,84 @@ export function VehicleDetail({ vehicle, favoriteIds, onFavorite }) {
               {vehicle.yearManufacture || "—"} / {vehicle.yearModel || "—"}
             </p>
           </div>
-          <Favorite
-            selected={favoriteIds.includes(vehicle.id)}
-            onToggle={() => onFavorite(vehicle.id)}
-            title={vehicle.title}
-          />
+          <div className="vehicle-detail-actions">
+            <Favorite
+              selected={favoriteIds.includes(vehicle.id)}
+              onToggle={() => onFavorite(vehicle.id)}
+              title={vehicle.title}
+            />
+            {onExclude && (
+              <button
+                className="icon-button remove-vehicle"
+                type="button"
+                aria-label="Excluir veículo"
+                onClick={() => {
+                  setExclusionError("");
+                  exclusion.current.showModal();
+                }}
+              >
+                <Trash2 />
+              </button>
+            )}
+          </div>
         </div>
+        {onExclude && (
+          <dialog
+            className="exclude-dialog"
+            ref={exclusion}
+            aria-labelledby="exclude-title"
+            aria-describedby="exclude-warning"
+            onCancel={(event) => {
+              if (submitting.current) event.preventDefault();
+            }}
+          >
+            <span className="exclude-icon">
+              <Trash2 />
+            </span>
+            <h2 id="exclude-title">Excluir veículo?</h2>
+            <strong>
+              {vehicle.title}
+              {vehicle.yearModel ? ` ${vehicle.yearModel}` : ""}
+            </strong>
+            <p id="exclude-warning">
+              Tem certeza? Este veículo será removido da sua lista e da seleção
+              compartilhada de Gustavo e Salomão.
+            </p>
+            {exclusionError && <p role="alert">{exclusionError}</p>}
+            <button
+              type="button"
+              className="exclude-confirm"
+              disabled={pending}
+              onClick={async () => {
+                if (submitting.current) return;
+                submitting.current = true;
+                setPending(true);
+                try {
+                  await onExclude(vehicle);
+                  exclusion.current?.close();
+                } catch (error) {
+                  setExclusionError(
+                    error.message || "Não foi possível excluir o veículo.",
+                  );
+                } finally {
+                  submitting.current = false;
+                  setPending(false);
+                }
+              }}
+            >
+              {pending ? "Excluindo…" : "Sim, excluir veículo"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              autoFocus
+              disabled={pending}
+              onClick={() => exclusion.current.close()}
+            >
+              Cancelar
+            </button>
+          </dialog>
+        )}
         <div className="detail-stats">
           <div>
             <small>Último lance observado</small>

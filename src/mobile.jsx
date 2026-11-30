@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import {
   active,
+  auctionEvents,
   belongs,
   categoryLabel,
   dayDistance,
@@ -28,21 +29,21 @@ import {
   VehicleDetail,
   VehicleList,
 } from "./ui.jsx";
+import {
+  AllVehicles,
+  EventLots,
+  EventsToday,
+} from "./mobile-opportunities.jsx";
 
-function Home({ data, today, favorites, news }) {
-  const count = [
-    today.length,
-    new Set(
-      today
-        .map(({ source, eventId }) => (eventId ? source + "/" + eventId : null))
-        .filter(Boolean),
-    ).size,
-    favorites.length,
-    news.length,
-  ];
+function Home({ data, today, events, favorites, news }) {
+  const count = [today.length, events.length, favorites.length, news.length];
   return (
     <>
-      <section className="hero">
+      <a
+        className="hero"
+        href="#all-vehicles"
+        aria-label="Bem-vindo ao GS Radar, ver todos os veículos"
+      >
         <div>
           <h1>
             Bem-vindo ao
@@ -60,7 +61,7 @@ function Home({ data, today, favorites, news }) {
           alt="Cachorro de gravata com as patas erguidas"
           fetchPriority="high"
         />
-      </section>
+      </a>
       <div className="mobile-stats">
         {indicators.map(([target, label, Icon], i) => (
           <a key={label} href={`#${target}`} className={i === 2 ? "gold" : ""}>
@@ -136,72 +137,67 @@ function AuctionDays({ vehicles }) {
   );
 }
 
-function FavoriteGroups({ today, other, awaiting, total, favorites, props }) {
+function FavoriteGroups({ today, other }) {
   return (
     <>
-      <SectionHeading
-        icon={Star}
-        title="Meus favoritos"
-        text="Acompanhe os carros que você salvou."
-      />
-      <div className="favorite-groups">
+      <div className="favorites-heading">
+        <h1>
+          <Star /> Meus favoritos
+        </h1>
+        <p>Acompanhe os carros que você salvou.</p>
+      </div>
+      <div className="favorites-feature">
         {[
-          ["today", "Favoritos de hoje", "Leilões que acontecem hoje", today],
-          ["future", "Favoritos de outros dias", "Próximos leilões", other],
-          ...(awaiting.length
-            ? [
-                [
-                  "awaiting",
-                  "Aguardando agendamento",
-                  "Veículos sem data confirmada",
-                  awaiting,
-                ],
-              ]
-            : []),
-        ].map(([key, title, text, group]) => (
+          [
+            "today",
+            "Favoritos de hoje",
+            "Leilões que acontecem hoje",
+            today.length,
+            null,
+          ],
+          [
+            "future",
+            "Favoritos de outros dias",
+            "Próximos leilões",
+            other.length,
+            `${import.meta.env.BASE_URL}assets/favoritos-jade.webp`,
+          ],
+        ].map(([key, title, subtitle, count, art]) => (
           <a
+            className={`favorite-feature ${key}`}
             href={`#favorite-group/${key}`}
-            className={key === "today" ? "favorite-today" : ""}
             key={key}
           >
-            <span className="metric-icon">
-              <CalendarDays />
-            </span>
-            <span>
+            {art && <img className="favorite-art" src={art} alt="" />}
+            <div className="favorite-feature-copy">
               <strong>{title}</strong>
-              <small>{text}</small>
-              <b>
-                {group.length} {group.length === 1 ? "carro" : "carros"}
-              </b>
-            </span>
-            <ChevronRight />
+              <small>{subtitle}</small>
+              <span>
+                <CarFront />{" "}
+                <b>
+                  {count} {count === 1 ? "carro" : "carros"}
+                </b>{" "}
+                <ChevronRight />
+              </span>
+            </div>
           </a>
         ))}
       </div>
-      <div className="favorite-total">
-        <Star />
-        <strong>Total de favoritos</strong>
-        <span>
-          {total} {total === 1 ? "carro" : "carros"}
-        </span>
-      </div>
-      <h2 className="recent-title">Últimos favoritos salvos</h2>
-      <VehicleList
-        vehicles={favorites.slice(0, 4)}
-        {...props}
-        reason="Use a estrela para salvar um carro."
-      />
     </>
   );
 }
 
-export function Mobile({ route, item, data, onFavorite, onLogout }) {
+export function Mobile({ route, item, data, onFavorite, onLogout, onExclude }) {
   const opportunities = data.vehicles.filter((vehicle) => active(vehicle));
   const favorites = data.favoriteIds
     .map((id) => data.vehicles.find((vehicle) => vehicle.id === id))
     .filter((v) => v && !v.discarded);
   const today = opportunities.filter((v) => dayDistance(v.auctionAt) === 0);
   const news = opportunities.filter((v) => v.isNew);
+  const events = auctionEvents(today, data.favoriteIds);
+  const groups = data.groups.filter(
+    (g) => g.enabled !== 0 && g.enabled !== false,
+  );
   const favoritesToday = favorites.filter(
     (v) => active(v) && dayDistance(v.auctionAt) === 0,
   );
@@ -215,6 +211,9 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
   let tab =
     {
       group: "cars",
+      "all-vehicles": "home",
+      "today-auctions": "home",
+      event: "home",
       lot: "cars",
       day: "auctions",
       "favorite-group": "favorites",
@@ -223,7 +222,21 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
   let content;
   if (route === "home")
     content = (
-      <Home data={data} today={today} favorites={favorites} news={news} />
+      <Home
+        data={data}
+        today={today}
+        events={events}
+        favorites={favoritesToday.concat(favoritesFuture)}
+        news={news}
+      />
+    );
+  else if (route === "all-vehicles")
+    content = <AllVehicles vehicles={opportunities} {...props} />;
+  else if (route === "today-auctions")
+    content = <EventsToday events={events} />;
+  else if (route === "event")
+    content = (
+      <EventLots event={events.find((event) => event.id === item)} {...props} />
     );
   else if (route === "cars")
     content = (
@@ -233,9 +246,9 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
           title="Carros por modelo"
           text="Escolha o modelo e a faixa de anos."
         />
-        {data.groups.length ? (
+        {groups.length ? (
           <div className="category-grid">
-            {data.groups.map((group) => (
+            {groups.map((group) => (
               <CategoryCard key={group.id} group={group} />
             ))}
           </div>
@@ -245,7 +258,7 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
       </>
     );
   else if (route === "group") {
-    const group = data.groups.find((g) => g.id === item);
+    const group = groups.find((g) => g.id === item);
     const vehicles = group
       ? opportunities.filter((v) => belongs(v, group))
       : [];
@@ -264,23 +277,22 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
   } else if (route === "auctions")
     content = <AuctionDays vehicles={opportunities} />;
   else if (route === "favorites")
-    content = (
-      <FavoriteGroups
-        today={favoritesToday}
-        other={favoritesFuture}
-        awaiting={awaiting}
-        total={favorites.length}
-        favorites={favorites}
-        props={props}
-      />
-    );
+    content = <FavoriteGroups today={favoritesToday} other={favoritesFuture} />;
   else if (route === "lot") {
     const vehicle = data.vehicles.find((v) => v.id === item);
-    content = vehicle ? (
-      <VehicleDetail key={item} vehicle={vehicle} {...props} />
-    ) : (
-      <Empty title="Veículo indisponível" />
-    );
+    content =
+      vehicle && !vehicle.discarded ? (
+        <VehicleDetail
+          key={item}
+          vehicle={vehicle}
+          onExclude={
+            data.session.canExclude && active(vehicle) ? onExclude : undefined
+          }
+          {...props}
+        />
+      ) : (
+        <Empty title="Veículo indisponível" />
+      );
   } else {
     const options = {
       today: ["Carros de hoje", today],
@@ -303,7 +315,7 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
     );
     const byCategory =
       route === "day"
-        ? data.groups
+        ? groups
             .map((group) => ({
               group,
               vehicles: sorted.filter((vehicle) => belongs(vehicle, group)),
@@ -340,11 +352,20 @@ export function Mobile({ route, item, data, onFavorite, onLogout }) {
         ) : (
           <VehicleList vehicles={sorted} {...props} />
         )}
+        {route === "favorite-group" &&
+          item === "future" &&
+          awaiting.length > 0 && (
+            <a className="secondary" href="#favorite-group/awaiting">
+              Favoritos aguardando agendamento
+            </a>
+          )}
       </>
     );
   }
   return (
-    <div className="mobile-shell">
+    <div
+      className={`mobile-shell ${route === "today-auctions" || route === "favorites" ? "mobile-neon" : ""}`}
+    >
       <Header route={route} hasNews={news.length > 0} />
       <main className="mobile-content" id="conteudo" tabIndex={-1}>
         {content}

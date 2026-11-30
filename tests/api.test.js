@@ -677,12 +677,22 @@ test("política rejeita orçamento pago e callback sem autenticação", async ()
 test("coleta diária e callback recuperam a página pendente sem nova execução", async (t) => {
   const env = Object.assign(fixture(), {
     COPART_AUTHORIZED: "true",
+    SODRE_AUTHORIZED: "true",
     APIFY_API_TOKEN: "credencial-ficticia",
     APIFY_FREE_BUDGET_MICROS: "5000000",
     APIFY_MAX_RESULTS: "21",
     APIFY_SCHEDULE_ENABLED: "true",
     APIFY_WEBHOOK_SECRET: "s".repeat(40),
   });
+  assert.equal(
+    (
+      await worker.fetch(
+        request("/api/selection/exclude", "viewer", { id: "copart:1" }),
+        env,
+      )
+    ).status,
+    200,
+  );
   let starts = 0,
     interrupt = true;
   const offsets = [];
@@ -702,7 +712,7 @@ test("coleta diária e callback recuperam a página pendente sem nova execução
     if (options.method === "POST") {
       starts++;
       const body = JSON.parse(options.body);
-      assert.deepEqual(body.sources, ["copart"]);
+      assert.deepEqual(body.sources, ["copart", "sodre"]);
       assert.equal(body.maxItems, 21);
       const [hook] = JSON.parse(atob(target.searchParams.get("webhooks")));
       assert.equal(hook.requestUrl, app + "/api/collect/apify");
@@ -715,8 +725,13 @@ test("coleta diária e callback recuperam a página pendente sem nova execução
           id: "round02job",
           status: "SUCCEEDED",
           defaultDatasetId: "round02data",
+          defaultKeyValueStoreId: "round02store",
           usageTotalUsd: 0.0632,
         },
+      });
+    if (target.pathname.endsWith("/RUN_SUMMARY"))
+      return Response.json({
+        sources: { copart: { status: "ok" }, sodre: { status: "failed" } },
       });
     const offset = Number(target.searchParams.get("offset"));
     offsets.push(offset);
@@ -726,7 +741,7 @@ test("coleta diária e callback recuperam a página pendente sem nova execução
         { length: Number(target.searchParams.get("limit")) },
         (_, index) => ({
           source: "copart",
-          lotId: String(20 + offset + index),
+          lotId: String(1 + offset + index),
           brand: "HONDA",
           model: "FIT",
           yearModel: 2009,
@@ -769,17 +784,36 @@ test("coleta diária e callback recuperam a página pendente sem nova execução
   assert.deepEqual(
     {
       ...env.DB.sql
-        .prepare("SELECT state,coverage,results FROM sync_runs")
+        .prepare("SELECT state,coverage,results,issue FROM sync_runs")
         .get(),
     },
-    { state: "done", coverage: "limit", results: 21 },
+    {
+      state: "done",
+      coverage: "limit",
+      results: 21,
+      issue: "result_limit,sodre",
+    },
   );
   assert.equal(
     env.DB.sql.prepare("SELECT COUNT(*) AS n FROM vehicles").get().n,
-    22,
+    21,
   );
   assert.equal(
     env.DB.sql.prepare("SELECT COUNT(*) AS n FROM source_baselines").get().n,
+    1,
+  );
+  assert.equal(
+    env.DB.sql
+      .prepare("SELECT synced_at FROM integrations WHERE source='sodre'")
+      .get().synced_at,
+    null,
+  );
+  assert.equal(
+    env.DB.sql
+      .prepare(
+        "SELECT excluded FROM selection_exclusions WHERE vehicle_id='copart:1'",
+      )
+      .get().excluded,
     1,
   );
 });

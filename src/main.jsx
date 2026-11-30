@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import "@fontsource-variable/inter";
@@ -6,6 +6,8 @@ import "./styles.css";
 import { Mobile } from "./mobile.jsx";
 import { Desktop } from "./desktop.jsx";
 import { Brand, Notice } from "./ui.jsx";
+
+const demoExcludedKey = "gs-radar-demo-exclusions";
 
 const query = new URLSearchParams(location.search);
 const demo =
@@ -73,6 +75,7 @@ function App({ initialData = null }) {
   const [[route, item], setRoute] = useState(readRoute);
   const [data, setData] = useState(initialData);
   const [busy, setBusy] = useState(!demo);
+  const reloadVersion = useRef(0);
   const [message, setMessage] = useState(
     new URLSearchParams(location.search).has("acesso")
       ? "A conta não pôde ser autorizada. Confira o e-mail com o administrador."
@@ -80,12 +83,15 @@ function App({ initialData = null }) {
   );
 
   async function reload() {
+    const version = ++reloadVersion.current;
     try {
-      setData(await request("/api/data"));
+      const result = await request("/api/data");
+      if (version === reloadVersion.current) setData(result);
     } catch {
-      setMessage("Não foi possível consultar os dados atualizados.");
+      if (version === reloadVersion.current)
+        setMessage("Não foi possível consultar os dados atualizados.");
     } finally {
-      setBusy(false);
+      if (version === reloadVersion.current) setBusy(false);
     }
   }
   useEffect(() => {
@@ -94,12 +100,17 @@ function App({ initialData = null }) {
       window.scrollTo(0, 0);
     };
     const onViewport = () => setMobile(demoMobile || viewport.matches);
+    const onVisible = () => {
+      if (!demo && !document.hidden) void reload();
+    };
     window.addEventListener("hashchange", onRoute);
     viewport.addEventListener("change", onViewport);
+    document.addEventListener("visibilitychange", onVisible);
     if (!demo) reload();
     return () => {
       window.removeEventListener("hashchange", onRoute);
       viewport.removeEventListener("change", onViewport);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
@@ -114,6 +125,20 @@ function App({ initialData = null }) {
       // A demonstração continua interativa sem armazenamento neste navegador.
     }
   }, [data?.favoriteIds]);
+
+  useEffect(() => {
+    if (!demo || !data) return;
+    try {
+      localStorage.setItem(
+        demoExcludedKey,
+        JSON.stringify(
+          data.vehicles.filter((v) => v.discarded).map((v) => v.id),
+        ),
+      );
+    } catch {
+      /* O preview também funciona em navegação privada. */
+    }
+  }, [data?.vehicles]);
 
   useEffect(() => {
     if (demo || !data || route !== "lot" || !item) return;
@@ -139,6 +164,33 @@ function App({ initialData = null }) {
       current = false;
     };
   }, [route, item, Boolean(data)]);
+
+  const newsOpen =
+    route === "lot" && data?.vehicles.some((v) => v.id === item && v.isNew);
+  useEffect(() => {
+    if (!newsOpen) return;
+    let current = true;
+    const mark = demo
+      ? Promise.resolve({ seen: true })
+      : request("/api/news/seen", write({ id: item }));
+    mark
+      .then((result) => {
+        if (current && result?.seen)
+          setData(
+            (prev) =>
+              prev && {
+                ...prev,
+                vehicles: prev.vehicles.map((v) =>
+                  v.id === item ? { ...v, isNew: false } : v,
+                ),
+              },
+          );
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [item, newsOpen]);
 
   async function action(path, payload) {
     if (demo) {
@@ -194,6 +246,32 @@ function App({ initialData = null }) {
     });
   }
 
+  async function onExclude(vehicle) {
+    const result = demo
+      ? { message: "Veículo excluído da seleção de demonstração." }
+      : await request("/api/selection/exclude", write({ id: vehicle.id }));
+    if (!result) throw new Error("Entre novamente para excluir o veículo.");
+    setData(
+      (prev) =>
+        prev && {
+          ...prev,
+          vehicles: prev.vehicles.map((v) =>
+            v.id === vehicle.id
+              ? {
+                  ...v,
+                  discarded: true,
+                  excludedAt: new Date().toISOString(),
+                  excludedBy: prev.session.name,
+                }
+              : v,
+          ),
+        },
+    );
+    setMessage(result.message);
+    location.hash = "all-vehicles";
+    if (!demo) void reload();
+  }
+
   if (!data) return <Access busy={busy} message={message} />;
   const onLogout = () => action("/api/logout", {});
   const simple = mobile || data.session.role !== "admin";
@@ -216,6 +294,7 @@ function App({ initialData = null }) {
           data={data}
           onFavorite={onFavorite}
           onLogout={onLogout}
+          onExclude={onExclude}
         />
       ) : (
         <Desktop

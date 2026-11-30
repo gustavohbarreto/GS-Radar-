@@ -531,7 +531,7 @@ function Inventory({ data, records, title, query, onFavorite, onDiscard }) {
                   : [...prev, id],
               )
             }
-            onDiscard={onDiscard}
+            onDiscard={title === "Descartados" ? onDiscard : undefined}
           />
         ) : (
           <VehicleList
@@ -562,6 +562,13 @@ function Automations({ data, action }) {
   const pending = data.runs.find((run) =>
     ["reserving", "running", "importing", "unknown"].includes(run.state),
   );
+  const configured = data.policy?.configured ?? 5000000;
+  const projected = data.runs.find((run) => Number.isInteger(run.spent))?.spent;
+  const dollars = (micros) =>
+    new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "USD",
+    }).format(micros / 1e6);
   const usage =
     data.budget && data.budget.included > 0
       ? (data.budget.used / data.budget.included) * 100
@@ -616,7 +623,8 @@ function Automations({ data, action }) {
                 <tr>
                   <th>Fonte</th>
                   <th>Situação</th>
-                  <th>Última sincronização</th>
+                  <th>Última coleta útil</th>
+                  <th>Última tentativa</th>
                   <th>Ação</th>
                 </tr>
               </thead>
@@ -632,6 +640,7 @@ function Automations({ data, action }) {
                       </span>
                     </td>
                     <td>{row.syncedAt ? fullDate(row.syncedAt) : "—"}</td>
+                    <td>{row.attemptedAt ? fullDate(row.attemptedAt) : "—"}</td>
                     <td>
                       {row.source === "copart" && !data.session.demo ? (
                         <button
@@ -668,7 +677,54 @@ function Automations({ data, action }) {
         </section>
         <section className="panel details-panel">
           <h2>Proteção financeira</h2>
-          <p>Orçamento adicional autorizado de R$ 0.</p>
+          <p>Coleta a cada 24 h. Custo adicional autorizado de R$ 0,00.</p>
+          <dl>
+            <div>
+              <dt>Franquia gratuita</dt>
+              <dd>{dollars(data.policy?.approved ?? 5000000)}</dd>
+            </div>
+            <div>
+              <dt>Bloqueio preventivo</dt>
+              <dd>{dollars(Math.floor(configured * 0.8))}</dd>
+            </div>
+            <div>
+              <dt>Reserva de segurança</dt>
+              <dd>{dollars(Math.ceil(configured * 0.2))}</dd>
+            </div>
+            {projected != null && (
+              <div>
+                <dt>Projeção em 30 dias pelo último custo</dt>
+                <dd>{dollars(projected * 30)}</dd>
+              </div>
+            )}
+          </dl>
+          {!data.session.demo && (
+            <form
+              className="admin-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void action("/api/admin/budget", {
+                  amountMicros: Math.round(
+                    Number(new FormData(e.currentTarget).get("amount")) * 1e6,
+                  ),
+                });
+              }}
+            >
+              <label>
+                Limite mensal (US$)
+                <input
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  max="5"
+                  step="0.01"
+                  defaultValue={configured / 1e6}
+                  required
+                />
+              </label>
+              <button className="secondary">Salvar limite</button>
+            </form>
+          )}
           {usage === null ? (
             <p className="budget-text">
               Franquia da conta aguardando verificação.
@@ -688,7 +744,7 @@ function Automations({ data, action }) {
           )}
           <dl>
             {[
-              ["50%", "Intervalo de 48 h"],
+              ["50%", "Alerta de projeção"],
               ["70%", "Prioridade para a Copart"],
               ["80%", "Novas execuções bloqueadas"],
             ].map(([value, label]) => (
@@ -728,13 +784,18 @@ function Automations({ data, action }) {
                   <th>Fonte</th>
                   <th>Estado</th>
                   <th>Resultados</th>
+                  <th>Cobertura</th>
                 </tr>
               </thead>
               <tbody>
                 {data.runs.map((run) => (
                   <tr key={run.id}>
                     <td>{fullDate(run.startedAt)}</td>
-                    <td>{sources[run.source]}</td>
+                    <td>
+                      {(run.scope?.length ? run.scope : [run.source])
+                        .map((source) => sources[source])
+                        .join(" · ")}
+                    </td>
                     <td>
                       {{
                         reserving: "Reservada",
@@ -746,6 +807,23 @@ function Automations({ data, action }) {
                       }[run.state] || run.state}
                     </td>
                     <td>{run.results ?? "—"}</td>
+                    <td>
+                      {run.coverage === "limit"
+                        ? `Parcial · teto de ${run.limitItems} registros · segmentos restantes não informados pela origem`
+                        : run.coverage === "source_failed"
+                          ? `Parcial · falha em ${run.issue
+                              .split(",")
+                              .map((source) => sources[source])
+                              .filter(Boolean)
+                              .join(", ")}`
+                          : run.coverage === "actor_dataset"
+                            ? "Dataset importado · cobertura externa a confirmar"
+                            : run.coverage === "failed"
+                              ? `Falha · ${run.issue || "motivo indisponível"}`
+                              : run.coverage === "importing"
+                                ? `Importação parcial · ${run.imported} registros lidos`
+                                : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -759,6 +837,8 @@ function Automations({ data, action }) {
   );
 }
 function SettingsPage({ data, action }) {
+  const [editing, setEditing] = useState("");
+  const selected = data.groups.find((group) => group.id === editing);
   return (
     <>
       <div className="page-heading">
@@ -771,21 +851,55 @@ function SettingsPage({ data, action }) {
         <section className="panel details-panel">
           <h2>Modelos monitorados</h2>
           <ul className="plain-list">
-            {data.groups.map((group) => (
-              <li key={group.id}>
-                <b>
-                  {group.brand} {group.model}
-                </b>
-                <span>{categoryLabel(group)}</span>
-              </li>
-            ))}
+            {data.groups.map((group) => {
+              const matches = data.vehicles.filter(
+                (v) => belongs(v, group) && active(v),
+              );
+              const apifyLots = matches.filter(
+                (v) => v.source === "copart" || v.source === "sodre",
+              ).length;
+              const estimate = new Intl.NumberFormat("pt-BR", {
+                style: "currency",
+                currency: "USD",
+              }).format(apifyLots * 0.003 * 30);
+              return (
+                <li key={group.id}>
+                  <b>{group.displayName || `${group.brand} ${group.model}`}</b>
+                  <span>
+                    {categoryLabel(group)} ·{" "}
+                    {group.enabled === 0 ? "Inativa" : "Ativa"} ·{" "}
+                    {matches.length} veículos
+                  </span>
+                  {apifyLots > 0 && (
+                    <small>
+                      Estimativa Apify para 30 coletas com esse volume:{" "}
+                      {estimate}
+                    </small>
+                  )}
+                  <button
+                    className="table-action"
+                    onClick={() => setEditing(group.id)}
+                  >
+                    Editar
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           <form
+            key={editing}
             className="admin-form"
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
               action("/api/admin/groups", {
+                id: selected?.id,
+                displayName: form.get("displayName"),
+                image: form.get("image"),
+                sortOrder: Number(form.get("sortOrder")),
+                enabled: form.has("enabled"),
+                includeNextYear: form.has("includeNextYear"),
+                sources: form.getAll("sources"),
                 brand: form.get("brand"),
                 model: form.get("model"),
                 yearMin: +form.get("yearMin"),
@@ -795,16 +909,27 @@ function SettingsPage({ data, action }) {
           >
             <label>
               Marca
-              <input name="brand" required maxLength={50} />
+              <input
+                name="brand"
+                required
+                maxLength={50}
+                defaultValue={selected?.brand}
+              />
             </label>
             <label>
               Modelo
-              <input name="model" required maxLength={50} />
+              <input
+                name="model"
+                required
+                maxLength={50}
+                defaultValue={selected?.model}
+              />
             </label>
             <label>
               Ano mínimo
               <input
                 name="yearMin"
+                defaultValue={selected?.yearMin}
                 type="number"
                 required
                 min="1900"
@@ -813,11 +938,87 @@ function SettingsPage({ data, action }) {
             </label>
             <label>
               Ano máximo
-              <input name="yearMax" type="number" min="1900" max="2100" />
+              <input
+                name="yearMax"
+                type="number"
+                min="1900"
+                max="2100"
+                defaultValue={selected?.yearMax || ""}
+              />
+            </label>
+            <label>
+              Nome de apresentação
+              <input
+                name="displayName"
+                maxLength={80}
+                defaultValue={selected?.displayName || ""}
+              />
+            </label>
+            <label>
+              Imagem representativa
+              <input
+                name="image"
+                maxLength={1500}
+                defaultValue={selected?.image || ""}
+              />
+            </label>
+            <label>
+              Ordem
+              <input
+                name="sortOrder"
+                type="number"
+                min="0"
+                max="9999"
+                defaultValue={selected?.sortOrder ?? 0}
+                required
+              />
+            </label>
+            <label>
+              Fontes permitidas
+              <select
+                name="sources"
+                multiple
+                defaultValue={selected?.sources || []}
+              >
+                {Object.entries(sources).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>
+                <input
+                  name="enabled"
+                  type="checkbox"
+                  defaultChecked={selected?.enabled !== 0}
+                />{" "}
+                Categoria ativa
+              </span>
+            </label>
+            <label>
+              <span>
+                <input
+                  name="includeNextYear"
+                  type="checkbox"
+                  defaultChecked={Boolean(selected?.includeNextYear)}
+                />{" "}
+                Incluir o próximo ano-modelo
+              </span>
             </label>
             <button className="primary">
-              <Plus /> Cadastrar categoria
+              <Plus /> {selected ? "Salvar categoria" : "Cadastrar categoria"}
             </button>
+            {selected && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setEditing("")}
+              >
+                Nova categoria
+              </button>
+            )}
           </form>
         </section>
         <section className="panel details-panel">
@@ -851,6 +1052,97 @@ function SettingsPage({ data, action }) {
     </>
   );
 }
+function ExclusionHistory({ data }) {
+  const [history, setHistory] = useState([]);
+  const [actor, setActor] = useState("");
+  useEffect(() => {
+    if (data.session.demo) return;
+    let current = true;
+    fetch("/api/admin/exclusions")
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((body) => {
+        if (current) setHistory(body.history);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [data.vehicles, data.session.demo]);
+  const entries = data.session.demo
+    ? data.vehicles
+        .filter((v) => v.discarded)
+        .map((v) => ({
+          id: v.id,
+          title: v.title,
+          source: v.source,
+          externalId: v.externalId,
+          eventId: v.eventId,
+          action: "vehicle_discard",
+          actor: v.excludedBy || "Demonstração",
+          changedAt: v.excludedAt,
+          excluded: true,
+        }))
+    : history;
+  const names = [
+    ...new Set(entries.map((entry) => entry.actor).filter(Boolean)),
+  ];
+  const matching = entries.filter((entry) => !actor || entry.actor === actor);
+  return (
+    <section className="panel details-panel">
+      <h2>Histórico de exclusões compartilhadas</h2>
+      <label className="audit-filter">
+        Responsável{" "}
+        <select value={actor} onChange={(e) => setActor(e.target.value)}>
+          <option value="">Todos</option>
+          {names.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      {matching.length ? (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Veículo</th>
+                <th>Fonte / lote</th>
+                <th>Evento</th>
+                <th>Data</th>
+                <th>Registro</th>
+                <th>Situação atual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matching.map((entry) => (
+                <tr key={entry.id}>
+                  <td>{entry.title || "Veículo"}</td>
+                  <td>
+                    {sources[entry.source]} · {entry.externalId}
+                  </td>
+                  <td>{entry.eventId || "—"}</td>
+                  <td>{entry.changedAt ? fullDate(entry.changedAt) : "—"}</td>
+                  <td>
+                    {entry.action === "vehicle_restore"
+                      ? "Restaurado"
+                      : "Excluído"}{" "}
+                    por {entry.actor || "usuário não identificado"}
+                  </td>
+                  <td>{entry.excluded ? "Excluído" : "Restaurado"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <Empty title="Nenhuma exclusão registrada" />
+      )}
+    </section>
+  );
+}
+
 function History({ data, route, query, onFavorite }) {
   const archived = data.vehicles.filter((v) => v.status === "closed");
   const confirmed = archived.filter(
@@ -986,15 +1278,18 @@ export function Desktop({
     };
     const [title, records] = options[route] || options.cars;
     content = (
-      <Inventory
-        key={route + item}
-        data={data}
-        records={records}
-        title={title}
-        query={query}
-        onFavorite={onFavorite}
-        onDiscard={onDiscard}
-      />
+      <>
+        <Inventory
+          key={route + item}
+          data={data}
+          records={records}
+          title={title}
+          query={query}
+          onFavorite={onFavorite}
+          onDiscard={onDiscard}
+        />
+        {route === "discarded" && <ExclusionHistory data={data} />}
+      </>
     );
   }
   return (

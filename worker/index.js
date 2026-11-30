@@ -100,7 +100,7 @@ async function catalog(db, user, context) {
       admin
         ? db
             .prepare(
-              `SELECT id,source,state,started_at AS startedAt,results,coverage,issue,spent_micros AS spent,
+              `SELECT id,source,state,started_at AS startedAt,results,coverage,issue,scope,spent_micros AS spent,
                 import_offset AS imported,COALESCE(collection_max_items,expected_items) AS limitItems
                FROM sync_runs ORDER BY started_at DESC LIMIT 25`,
             )
@@ -167,7 +167,7 @@ async function catalog(db, user, context) {
       return { ...vehicle, isNew: Boolean(r.unseen) && active(vehicle) };
     }),
     integrations: integrations.results,
-    runs: runs.results,
+    runs: runs.results.map((run) => ({ ...run, scope: JSON.parse(run.scope) })),
     budget,
     policy: policy && { ...policy, approved: approvedBudgetMicros },
   };
@@ -531,11 +531,18 @@ async function handleApi(request, path, env) {
       );
     if (!idOk(body.id)) return problem("Veículo inválido.", 400);
     const row = await env.DB.prepare(
-      "SELECT status,auction_at FROM vehicles WHERE id=?",
+      "SELECT status,auction_at,json_extract(payload,'$.auctionEnd') AS auction_end FROM vehicles WHERE id=?",
     )
       .bind(body.id)
       .first();
-    if (!row || !active({ status: row.status, auctionAt: row.auction_at }))
+    if (
+      !row ||
+      !active({
+        status: row.status,
+        auctionAt: row.auction_at,
+        auctionEnd: row.auction_end,
+      })
+    )
       return problem("O veículo não está na seleção ativa.", 404);
     await setExclusion(env.DB, context, user.id, body.id, true, null, now());
     return json({ message: "Veículo excluído da seleção compartilhada." });

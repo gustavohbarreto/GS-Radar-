@@ -18,7 +18,11 @@ try {
       // O pacote de demonstração precisa funcionar como um arquivo único.
       chunkSizeWarningLimit: 800,
       rollupOptions: {
-        output: { inlineDynamicImports: true, format: "iife", name: "GsRadarDemo" },
+        output: {
+          inlineDynamicImports: true,
+          format: "iife",
+          name: "GsRadarDemo",
+        },
       },
     },
   });
@@ -33,7 +37,13 @@ try {
 
   let code = await readFile(join(temporary, script[1]), "utf8");
   const css = await readFile(join(temporary, style[1]), "utf8");
-  for (const file of ["radar.svg", "dog.webp", "fit-older.webp", "fit-newer.webp"]) {
+  for (const file of [
+    "radar.svg",
+    "dog.webp",
+    "fit-older.webp",
+    "fit-newer.webp",
+    "favoritos-jade.webp",
+  ]) {
     const mime = file.endsWith(".svg") ? "image/svg+xml" : "image/webp";
     const contents = await readFile(join(temporary, "assets", file));
     code = code.replaceAll(
@@ -45,14 +55,19 @@ try {
   const safeScript = code.replace(/<(?=\/?script\b)/gi, "\\x3c");
   const run = `document.querySelector('base')?.remove();\n${safeScript}`;
   const packed = html
-    .replace(/^\s*<link[^>]+href="\.\/(?:manifest\.webmanifest|assets\/radar[^"/]+)"[^>]*>/gm, "")
+    .replace(
+      /^\s*<link[^>]+href="\.\/(?:manifest\.webmanifest|assets\/radar[^"/]+)"[^>]*>/gm,
+      "",
+    )
     .replace(script[0], '<meta name="robots" content="noindex">')
     .replace(style[0], () => `<style>${css}</style>`)
     .replace("</body>", () => `<script>${run}</script></body>`);
 
   await mkdir("dist-demo", { recursive: true });
   await writeFile("dist-demo/gs-radar.html", packed);
-  console.log(`Demonstração em dist-demo/gs-radar.html (${Buffer.byteLength(packed)} bytes).`);
+  console.log(
+    `Demonstração em dist-demo/gs-radar.html (${Buffer.byteLength(packed)} bytes).`,
+  );
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

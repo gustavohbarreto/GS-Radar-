@@ -410,24 +410,74 @@ export async function reconcileCopart(env, expectedRunId) {
         AND ${allowed} ON CONFLICT(vehicle_id,run_id) DO NOTHING`,
     ).bind(job.id, page, observedAt, job.id, job.import_offset),
   ];
-  const coverage = capped ? "limit" : done ? "actor_dataset" : "importing";
+  let coverage = capped ? "limit" : done ? "actor_dataset" : "importing";
+  let issue = capped ? "result_limit" : null;
   if (done) {
-    statements.push(
-      env.DB.prepare(
-        `UPDATE integrations SET synced_at=?,status=?
-        WHERE source IN (SELECT value FROM json_each(?)) AND ${allowed}`,
-      ).bind(
-        now,
-        capped ? "Coleta parcial · limite de registros" : "Dataset importado",
-        JSON.stringify(scope),
-        job.id,
-        job.import_offset,
-      ),
-      env.DB.prepare(
-        `INSERT INTO source_baselines
-        SELECT value,? FROM json_each(?) WHERE ${allowed} ON CONFLICT(source) DO NOTHING`,
-      ).bind(now, JSON.stringify(scope), job.id, job.import_offset),
-    );
+    let sources;
+    if (allowedId(run.defaultKeyValueStoreId)) {
+      try {
+        sources = (
+          await call(
+            env,
+            `/key-value-stores/${run.defaultKeyValueStoreId}/records/RUN_SUMMARY`,
+          )
+        )?.sources;
+      } catch {
+        /* A importação continua separada da cobertura informada. */
+      }
+    }
+    const statusFor = (source) =>
+      Array.isArray(sources)
+        ? sources.find((item) => (item?.source ?? item?.key) === source)?.status
+        : sources?.[source]?.status;
+    const failed = scope.filter((source) => statusFor(source) === "failed");
+    if (failed.length) {
+      if (!capped) coverage = "source_failed";
+      issue = [issue, ...failed].filter(Boolean).join(",");
+    }
+    const observed = `EXISTS (SELECT 1 FROM vehicle_observations o JOIN vehicles v
+      ON v.id=o.vehicle_id WHERE o.run_id=? AND v.source=?)`;
+    for (const source of scope) {
+      const sourceFailed = failed.includes(source);
+      const sourceConfirmed = Number(statusFor(source) === "ok");
+      const status = sourceFailed
+        ? "Falha de fonte no Actor"
+        : capped
+          ? "Coleta parcial · limite de registros"
+          : "Dataset processado";
+      statements.push(
+        env.DB.prepare(
+          `UPDATE integrations SET
+        synced_at=CASE WHEN ?=0 AND (?=1 OR ${observed}) THEN ? ELSE synced_at END,
+        status=? WHERE source=? AND ${allowed}`,
+        ).bind(
+          +sourceFailed,
+          sourceConfirmed,
+          job.id,
+          source,
+          now,
+          status,
+          source,
+          job.id,
+          job.import_offset,
+        ),
+      );
+      if (sourceFailed) continue;
+      statements.push(
+        env.DB.prepare(
+          `INSERT INTO source_baselines SELECT ?,? WHERE (?=1 OR ${observed}) AND ${allowed}
+        ON CONFLICT(source) DO NOTHING`,
+        ).bind(
+          source,
+          now,
+          sourceConfirmed,
+          job.id,
+          source,
+          job.id,
+          job.import_offset,
+        ),
+      );
+    }
   }
   statements.push(
     env.DB.prepare(
@@ -440,7 +490,7 @@ export async function reconcileCopart(env, expectedRunId) {
       done ? now : null,
       usdMicros(run.usageTotalUsd),
       coverage,
-      capped ? "result_limit" : null,
+      issue,
       job.id,
       job.import_offset,
     ),
@@ -455,7 +505,9 @@ export async function reconcileCopart(env, expectedRunId) {
         : done
           ? capped
             ? "Importação parcial. O teto de resultados foi atingido."
-            : "Importação do dataset concluída."
+            : coverage === "source_failed"
+              ? "Dataset importado com falha em fonte."
+              : "Importação do dataset concluída."
           : "Página importada. Verifique novamente para continuar.",
     },
   };
