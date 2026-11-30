@@ -1,0 +1,41 @@
+{
+  "mode": "local-workerd-live",
+  "results": {
+    "freitas": {
+      "status": 502,
+      "result": {
+        "source": "freitas",
+        "upstreamStatus": null,
+        "upstreamRequests": 1,
+        "bytes": null,
+        "elapsedMs": 5303,
+        "ok": false,
+        "error": "upstream_connection"
+      }
+    },
+    "palacio": {
+      "status": 502,
+      "result": {
+        "source": "palacio",
+        "upstreamStatus": null,
+        "upstreamRequests": 1,
+        "bytes": null,
+        "elapsedMs": 5294,
+        "ok": false,
+        "error": "upstream_connection"
+      }
+    },
+    "superbid": {
+      "status": 502,
+      "result": {
+        "source": "superbid",
+        "upstreamStatus": null,
+        "upstreamRequests": 1,
+        "bytes": null,
+        "elapsedMs": 5036,
+        "ok": false,
+        "error": "upstream_connection"
+      }
+    }
+  }
+}

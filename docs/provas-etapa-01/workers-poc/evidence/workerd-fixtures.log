@@ -1,0 +1,57 @@
+{
+  "mode": "local-workerd-fixture",
+  "results": {
+    "freitas": {
+      "status": 200,
+      "result": {
+        "source": "freitas",
+        "upstreamStatus": 200,
+        "upstreamRequests": 1,
+        "bytes": 314,
+        "elapsedMs": 11,
+        "ok": true,
+        "candidatesOnPage": 2,
+        "sampleIds": [
+          "8204/56",
+          "8208/289"
+        ]
+      }
+    },
+    "palacio": {
+      "status": 200,
+      "result": {
+        "source": "palacio",
+        "upstreamStatus": 200,
+        "upstreamRequests": 1,
+        "bytes": 844,
+        "elapsedMs": 7,
+        "ok": true,
+        "candidatesTotal": 19,
+        "candidatesOnPage": 8,
+        "sampleIds": [
+          "8943/1601792",
+          "8943/1600651",
+          "8943/1600942"
+        ]
+      }
+    },
+    "superbid": {
+      "status": 200,
+      "result": {
+        "source": "superbid",
+        "upstreamStatus": 200,
+        "upstreamRequests": 1,
+        "bytes": 147,
+        "elapsedMs": 4,
+        "ok": true,
+        "candidatesTotal": 1,
+        "candidatesOnPage": 1,
+        "sampleIds": [
+          5104053
+        ],
+        "hondaFitTitlesOnPage": 0
+      }
+    }
+  }
+}
+Bloqueio, desafio HTML, redirecionamento e limite do corpo verificados.

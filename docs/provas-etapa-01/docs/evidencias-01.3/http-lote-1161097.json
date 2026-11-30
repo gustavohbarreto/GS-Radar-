@@ -1,0 +1,18 @@
+{
+  "name": "copart_lot_1161097",
+  "time": "2026-11-29T23:33:58.632153+00:00",
+  "url": "https://www.copart.com.br/lot/1161097",
+  "final": "https://www.copart.com.br/lot/1161097",
+  "status": 200,
+  "content_type": "text/html",
+  "seconds": 0.365342,
+  "redirects": 0,
+  "curl_exit": 0,
+  "error": "",
+  "bytes": 212,
+  "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d",
+  "result": "blocked_by_incapsula",
+  "identical_body_to_stage_01_listing": true,
+  "has_vehicle_data": false,
+  "image_downloads": 0
+}

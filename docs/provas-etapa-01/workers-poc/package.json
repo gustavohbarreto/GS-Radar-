@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "wrangler": "4.169.1"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0"
+  },
+  "name": "gs-radar-workers-poc",
+  "version": "0.1.2",
+  "private": true,
+  "scripts": {
+    "test": "node test/validate.mjs",
+    "test:live": "node test/validate.mjs --live",
+    "dev": "wrangler dev --local"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

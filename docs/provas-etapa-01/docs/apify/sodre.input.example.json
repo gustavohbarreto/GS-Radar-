@@ -1,0 +1,8 @@
+{
+  "sources": ["sodre"],
+  "brands": ["HONDA"],
+  "searchTerms": ["honda fit"],
+  "vehicleType": "car",
+  "maxItems": 1,
+  "includeFipe": false
+}

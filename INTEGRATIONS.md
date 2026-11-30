@@ -1,5 +1,7 @@
 # Integrações
 
+Os relatórios, scripts e resumos de evidências das etapas 01 a 01.3 estão no [arquivo das provas técnicas](docs/provas-etapa-01/README.md).
+
 | Fonte | Evidência | Estado inicial |
 |---|---|---|
 | Copart | Actor validado manualmente em pequena escala pelo titular. Campos ampliados relatados na v4. HTTP direto bloqueado. | Desenvolvimento de adaptador. Ativação exige autorização, saldo e teste real. |

@@ -1,0 +1,204 @@
+{
+  "snapshots": {
+    "Freitas": [
+      {
+        "808784": {
+          "event": "8204",
+          "date": "30/11/2026 10:00",
+          "price": "22.000,00",
+          "price_type": "Maior lance"
+        },
+        "809098": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "8.000,00",
+          "price_type": "Maior lance"
+        },
+        "809101": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "18.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809103": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "13.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809105": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "23.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809107": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "19.000,00",
+          "price_type": "Lance Inicial"
+        }
+      },
+      {
+        "808784": {
+          "event": "8204",
+          "date": "30/11/2026 10:00",
+          "price": "22.000,00",
+          "price_type": "Maior lance"
+        },
+        "809098": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "8.000,00",
+          "price_type": "Maior lance"
+        },
+        "809101": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "18.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809103": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "13.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809105": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "23.000,00",
+          "price_type": "Lance Inicial"
+        },
+        "809107": {
+          "event": "8208",
+          "date": "01/12/2026 10:00",
+          "price": "19.000,00",
+          "price_type": "Lance Inicial"
+        }
+      }
+    ],
+    "Palacio": [
+      {
+        "1602989": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "20.767,00",
+          "price_type": "Lance inicial"
+        },
+        "1603038": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "11.000,00",
+          "price_type": "\u00daltimo lance"
+        },
+        "1601874": {
+          "event": "8947",
+          "date": "30/11/26",
+          "price": "11.500,00",
+          "price_type": "\u00daltimo lance"
+        },
+        "1602895": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "0,00",
+          "price_type": "Lance inicial"
+        },
+        "1602356": {
+          "event": "8946",
+          "date": "30/11/26",
+          "price": "1.000,00",
+          "price_type": "Lance inicial"
+        }
+      },
+      {
+        "1602989": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "20.767,00",
+          "price_type": "Lance inicial"
+        },
+        "1603038": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "11.000,00",
+          "price_type": "\u00daltimo lance"
+        },
+        "1601874": {
+          "event": "8947",
+          "date": "30/11/26",
+          "price": "11.500,00",
+          "price_type": "\u00daltimo lance"
+        },
+        "1602895": {
+          "event": "8954",
+          "date": "01/12/26",
+          "price": "0,00",
+          "price_type": "Lance inicial"
+        },
+        "1602356": {
+          "event": "8946",
+          "date": "30/11/26",
+          "price": "1.000,00",
+          "price_type": "Lance inicial"
+        }
+      }
+    ],
+    "Superbid": [
+      {
+        "5104053": {
+          "event": 803772,
+          "date": "2027-01-10 10:00:00",
+          "price": 0.49,
+          "price_type": "sem lance"
+        }
+      },
+      {
+        "5104053": {
+          "event": 803772,
+          "date": "2027-01-10 10:00:00",
+          "price": 0.49,
+          "price_type": "sem lance"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "Freitas": {
+      "known": [
+        "808784",
+        "809098",
+        "809101",
+        "809103",
+        "809105",
+        "809107"
+      ],
+      "new": [],
+      "missing": [],
+      "price_changes": [],
+      "date_changes": []
+    },
+    "Palacio": {
+      "known": [
+        "1601874",
+        "1602356",
+        "1602895",
+        "1602989",
+        "1603038"
+      ],
+      "new": [],
+      "missing": [],
+      "price_changes": [],
+      "date_changes": []
+    },
+    "Superbid": {
+      "known": [
+        "5104053"
+      ],
+      "new": [],
+      "missing": [],
+      "price_changes": [],
+      "date_changes": []
+    }
+  }
+}
