@@ -6,6 +6,7 @@ import "./styles.css";
 import { Mobile } from "./mobile.jsx";
 import { Desktop } from "./desktop.jsx";
 import { Brand, Notice } from "./ui.jsx";
+import { saoPauloDay } from "./domain.js";
 
 const demoExcludedKey = "gs-radar-demo-exclusions";
 
@@ -74,6 +75,7 @@ function App({ initialData = null }) {
   const [mobile, setMobile] = useState(demoMobile || viewport.matches);
   const [[route, item], setRoute] = useState(readRoute);
   const [data, setData] = useState(initialData);
+  const [, setCalendarDay] = useState(saoPauloDay);
   const [busy, setBusy] = useState(!demo);
   const reloadVersion = useRef(0);
   const [message, setMessage] = useState(
@@ -111,6 +113,19 @@ function App({ initialData = null }) {
       window.removeEventListener("hashchange", onRoute);
       viewport.removeEventListener("change", onViewport);
       document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
+    const refreshCalendar = () => setCalendarDay(saoPauloDay());
+    // A data local muda a classificação do catálogo já carregado.
+    const calendarClock = window.setInterval(refreshCalendar, 30_000);
+    window.addEventListener("focus", refreshCalendar);
+    document.addEventListener("visibilitychange", refreshCalendar);
+    return () => {
+      window.clearInterval(calendarClock);
+      window.removeEventListener("focus", refreshCalendar);
+      document.removeEventListener("visibilitychange", refreshCalendar);
     };
   }, []);
 

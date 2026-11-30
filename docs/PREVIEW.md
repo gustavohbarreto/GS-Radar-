@@ -1,5 +1,13 @@
 # Preview do GS Radar
 
+## Round 03 · Checkpoint visual 4.2.0
+
+- [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/12655a5658c943c62f317601da85b5e6f30b6789/gs-radar.html)
+- [Abrir a ficha Honda Fit no celular](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/12655a5658c943c62f317601da85b5e6f30b6789/gs-radar.html#lot/demo-1)
+- [Abrir a ficha em largura mobile no computador](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/12655a5658c943c62f317601da85b5e6f30b6789/gs-radar.html?modo=preview&tela=mobile#lot/demo-1)
+
+O preview foi compilado a partir de `fb64c3f`. O lote é fictício, e o Link do veículo indica indisponibilidade. Para testar o modal, toque na lixeira e feche pelo fundo ou por Cancelar. O [registro visual](ROUND-03-VISUAL.md) contém uma captura da ação com endereço validado em um teste controlado. Consulte o [checkpoint operacional](ROUND-03-OPERACAO.md) para o estado da implantação.
+
 ## Round 02 · Favoritos finalizado
 
 - [Abrir o GS Radar responsivo](https://htmlpreview.github.io/?https://raw.githubusercontent.com/gustavohbarreto/GS-Radar-/10b66fbeaa19d44d442ee8745d8f21234a0986af/gs-radar.html)

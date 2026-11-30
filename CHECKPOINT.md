@@ -1,11 +1,13 @@
-# Checkpoint 4.2.0 · Encerramento visual
+# Checkpoint 4.2.1 · Preparação operacional
 
 **30/11/2026 · America/Sao_Paulo · branch `main`.**
 
-O proprietário homologou o visual do Round 02 no iPhone em 30/11/2026. A ficha recebeu três ajustes pontuais. O modal restaura foco e rolagem, cancela ao tocar no fundo e mantém a confirmação explícita. O link original foi movido para cima da foto, com validação e estado indisponível.
+O proprietário homologou o Round 02 no iPhone em 30/11/2026. O [checkpoint 4.2.0](docs/ROUND-03-VISUAL.md) preserva os três ajustes na ficha, as capturas e a verificação em Chromium e WebKit. O [preview](docs/PREVIEW.md) publica o encerramento visual com dados de demonstração. O teste físico do fluxo modificado e do PWA aguarda homologação.
 
-A verificação local cobriu Chromium e WebKit em 320, 390 e 430 px, mais a ficha desktop em 1.440 px. O teste físico do fluxo modificado continua pendente. [Registro visual e capturas](docs/ROUND-03-VISUAL.md) · [Preview](docs/PREVIEW.md)
+A preparação validou a build sem fixtures, o Worker e os assets em `workerd` local, as duas migrações e a leitura de uma sessão persistida no D1 local. O inventário começou vazio, com as duas faixas Honda Fit. Agenda e favoritos cruzam a meia-noite de Brasília usando o catálogo já carregado. [Evidências, comandos e ações do titular](docs/ROUND-03-OPERACAO.md)
 
-A partida foi o [checkpoint 4.1.1](https://github.com/gustavohbarreto/GS-Radar-/blob/cd0e1596bb6f6e2d34b22fd4efcdcb50f2b8b47d/CHECKPOINT.md). As descobertas, ativos e arquivos de prova permanecem no histórico do repositório.
+A Copart continua indispensável. O Actor público manteve a versão 0.2.23. O custo publicado da primeira prova de um lote é estimado em US$ 0,0032. O saldo real e a autorização da fonte ainda precisam ser confirmados. A operação mantém 24 h às 07h de Brasília, franquia de US$ 5, teto de US$ 4, reserva de US$ 1 e R$ 0,00 de custo adicional. [Matriz das fontes](docs/FONTES-ROUND-02.md)
 
-Cloudflare, Google OAuth e Apify reais seguem para preparação operacional. A política preserva uma coleta a cada 24 horas às 07h de Brasília, a franquia de US$ 5 mensais, o teto operacional de US$ 4 e a reserva de US$ 1. O custo adicional autorizado é R$ 0,00.
+O checkpoint de infraestrutura remota ainda está pendente. A sessão não dispõe de acesso Cloudflare do titular, credenciais Google ou Apify ou autorização específica de coleta e imagens. O inventário real, a importação, o consumo medido e o Cron de nuvem aguardam esses acessos. A [implantação](DEPLOYMENT.md) e o roteiro de preparação orientam a retomada.
+
+A partida foi o [checkpoint 4.1.1](https://github.com/gustavohbarreto/GS-Radar-/blob/cd0e1596bb6f6e2d34b22fd4efcdcb50f2b8b47d/CHECKPOINT.md). As descobertas, ativos e provas anteriores permanecem no histórico oficial.

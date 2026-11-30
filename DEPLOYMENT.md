@@ -1,5 +1,7 @@
 # Ambientes e implantação
 
+O [roteiro de homologação do Round 03](docs/ROUND-03-OPERACAO.md) registra as verificações locais, as configurações da conta do titular e a prova controlada de um lote.
+
 O Vite roda o modo visual local. A build operacional exige Worker, D1 e OAuth do Google. O código usa os bindings `ASSETS` e `DB` e pode ser empacotado com Wrangler 4.169.1. O titular deve registrar o callback HTTPS `/auth/google/callback` na origem escolhida.
 
 1. Copie `wrangler.example.jsonc` para `wrangler.local.jsonc` na raiz. Informe o ID do D1 do titular a partir de um ambiente separado de homologação.

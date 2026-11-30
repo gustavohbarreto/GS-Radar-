@@ -252,7 +252,12 @@ test("prova de execução Apify respeita configuração, custo, atualização e 
       starts++;
       assert.equal(path.searchParams.get("build"), "0.2.23");
       assert.equal(path.searchParams.get("maxTotalChargeUsd"), "0.003200");
-      assert.equal(JSON.parse(options.body).includeLotDetails, true);
+      const input = JSON.parse(options.body);
+      assert.deepEqual(input.sources, ["copart"]);
+      assert.deepEqual(input.brands, ["HONDA"]);
+      assert.deepEqual(input.searchTerms, ["honda fit"]);
+      assert.equal(input.maxItems, 1);
+      assert.equal(input.includeLotDetails, true);
       return asJson({ data: { id: "testRun01" } });
     }
     if (path.pathname.endsWith("/testRun01"))
@@ -273,7 +278,10 @@ test("prova de execução Apify respeita configuração, custo, atualização e 
           model: "FIT",
           yearModel: 2009,
           damageSeverity: "medium",
+          auctionEventId: "copart-exemplo",
           auctionStart: "2030-11-30T12:00:00-03:00",
+          url: "https://www.copart.com.br/lot/2",
+          imageUrls: ["https://images.example.test/copart/2.jpg"],
           currentBid: 12500,
         },
       ]);
@@ -307,6 +315,13 @@ test("prova de execução Apify respeita configuração, custo, atualização e 
       .status,
     "eligible",
   );
+  const catalog = await (
+    await worker.fetch(request("/api/data", "viewer"), env)
+  ).json();
+  const lot = catalog.vehicles.find(({ id }) => id === "copart:2");
+  assert.equal(lot.url, "https://www.copart.com.br/lot/2");
+  assert.equal(lot.eventId, "copart-exemplo");
+  assert.deepEqual(lot.images, ["https://images.example.test/copart/2.jpg"]);
   const detail = await (
     await worker.fetch(request("/api/vehicles/copart%3A2", "viewer"), env)
   ).json();

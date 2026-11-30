@@ -13,3 +13,5 @@ O comportamento de foco foi exercitado em WebKit 26.5 no Linux e em Chromium, a 
 [Captura do link com dados de teste](evidencias-round03/link-do-veiculo.webp) · [Confirmação de exclusão](evidencias-round03/confirmacao.webp) · [Ficha após cancelar](evidencias-round03/apos-cancelar.webp)
 
 A regressão do Round 02 passou em desktop e em três larguras mobile, incluindo Favoritos, listagens, eventos, filtros, confirmação de descarte e restauração administrativa. Os testes específicos estão em [browser_round03.py](../tests/browser_round03.py). O [preview navegável](PREVIEW.md) é publicado separadamente da operação.
+
+Uma comparação de capturas com a mesma data e a mesma resolução confirmou igualdade pixel a pixel com o checkpoint 4.1.1 em Início, Carros, Leilões de hoje e Favoritos a 390 px e em Início a 1.440 px.

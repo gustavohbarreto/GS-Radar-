@@ -1,5 +1,13 @@
 # Testes
 
+## Round 03
+
+Execute `npm test` e `npm run build`. A suíte tem 22 testes Node, incluindo rejeição de endereços genéricos ou inseguros na ficha e preservação de registros após a migração de um banco em disco. Para o teste visual, gere `npm run build:demo:web`, execute `npm run preview:demo -- --port 4173` e, em paralelo, `npm exec -- vite preview --port 4177`. Com Playwright Python e os navegadores instalados, execute `python tests/browser_round03.py --webkit` e `python tests/browser_calendar.py`. A opção `--chromium` aceita o caminho de uma instalação Chromium compatível. Os scripts usam catálogo controlado e preservam a separação entre as duas builds.
+
+O [encerramento visual](docs/ROUND-03-VISUAL.md) inclui três capturas reais de navegador e os limites da prova em WebKit. O [checkpoint operacional](docs/ROUND-03-OPERACAO.md) registra o teste em workerd, as migrações no D1 local e uma leitura autenticada de sessão persistida. Conta Google real, D1 remoto, Safari físico, leiloeiro, webhook e Cron reais aguardam configuração e homologação.
+
+## Round 02
+
 No Round 02, 20 testes locais passaram. Cobrem duas contas, exclusão e restauração compartilhadas, preservação dos favoritos, novidades por conta, reconciliação de páginas e falhas, cadência de 24 h e proteção de US$ 4 na franquia gratuita de US$ 5. Navegação e layout foram exercitados em Chromium. Veja o [relatório Round 02](docs/ROUND-02.md) para a evidência e as dependências externas.
 
 ## Base anterior

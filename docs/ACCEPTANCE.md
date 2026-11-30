@@ -1,4 +1,14 @@
-# Matriz de aceite 4.0
+# Matriz de aceite
+
+## Round 03
+
+| Entrega | Situação |
+|---|---|
+| Link acima da galeria e diálogo de exclusão | Verificados em Chromium e WebKit, com retorno de foco à lixeira e rolagem preservada. Safari no iPhone físico aguarda o teste dos três ajustes. [Capturas](ROUND-03-VISUAL.md) |
+| Reclassificação temporal | Agenda e favoritos mudaram de dia em navegador usando o catálogo carregado. |
+| Worker e D1 | Build operacional e bindings exercitados em workerd local. Conta, D1 e origem HTTPS remotos aguardam acesso autorizado. |
+| Google e PWA | Proteções e sessão testadas com configuração local. Service worker e shell offline verificados em Chromium. Duas contas reais e instalação física pendentes. |
+| Copart, fontes e automação | Prova de um lote preparada. Aguardam autorização, confirmação de franquia, primeira importação, webhook e Cron remotos. [Preparação operacional](ROUND-03-OPERACAO.md) |
 
 ## Round 02
 
